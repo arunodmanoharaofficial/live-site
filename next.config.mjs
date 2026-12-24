@@ -1,13 +1,5 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  output: 'export',
-  reactStrictMode: true,
-  poweredByHeader: false,
-  compress: true,
-  images: {
-    unoptimized: true,
-  },
-};
-
-export default nextConfig;
-
+export default {
+ output:'export', reactStrictMode:true,poweredByHeader:false,
+ images:{unoptimized:true},devIndicators:false
+}
