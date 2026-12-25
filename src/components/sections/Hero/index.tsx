@@ -1,314 +1,136 @@
-"use client";
-import { useState, useEffect, useRef } from 'react'
-import { m } from 'framer-motion'
-import styles from './Hero.module.css'
-import { useParallax } from '../../../hooks/useParallax'
+"use client"
+import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+import s from './Hero.module.css'
 
-const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#@$%&*'
+const names = ['Knot','Horizon','Portrait']
+const tau = Math.PI * 2
 
-function useDecodeText(finalText: string, delay = 200) {
-  const [display, setDisplay] = useState(finalText) // SSR-friendly default
-  const rafRef = useRef<any>(null)
-
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) { setDisplay(finalText); return }
-
-    // Start with empty, then animate in
-    setDisplay('')
-    let lastUpdate = 0
-    const THROTTLE = 50 // update at most every 50ms (~20fps) instead of 60fps
-
-    const timeout = setTimeout(() => {
-      const duration = 1000 // reduced from 1800ms
-      let start: number | null = null
-
-      const step = (ts: number) => {
-        if (!start) start = ts
-        const t = Math.min((ts - start) / duration, 1)
-
-        // Throttle updates to reduce main-thread work
-        if (ts - lastUpdate > THROTTLE || t >= 1) {
-          lastUpdate = ts
-          const progress = Math.floor(t * finalText.length)
-          const out = Array.from(finalText).map((ch, i) =>
-            i < progress ? ch : (ch === ' ' ? ' ' : CHARS[(Math.random() * CHARS.length) | 0])
-          ).join('')
-          setDisplay(out)
-        }
-
-        if (t < 1) rafRef.current = requestAnimationFrame(step)
-        else setDisplay(finalText)
-      }
-
-      rafRef.current = requestAnimationFrame(step)
-    }, delay)
-
-    return () => {
-      clearTimeout(timeout)
-      if (rafRef.current) cancelAnimationFrame(rafRef.current)
+// A trefoil tube sampled in its local normal and binormal planes.
+function trefoil(){
+  const points:number[][]=[]
+  for(let i=0;i<256;i++){
+    const t=tau*i/256
+    const a=2+Math.cos(3*t), b=-3*Math.sin(3*t)
+    const dx=b*Math.cos(2*t)-2*a*Math.sin(2*t)
+    const dy=b*Math.sin(2*t)+2*a*Math.cos(2*t)
+    const dz=3*Math.cos(3*t)
+    const l=Math.hypot(dx,dy,dz), q=Math.hypot(dx,dy)
+    for(let j=0;j<38;j++){
+      const u=tau*j/38, c=.64*Math.cos(u), d=.64*Math.sin(u)
+      points.push([a*Math.cos(2*t)-dy*c/q-dx*dz*d/(q*l),a*Math.sin(2*t)+dx*c/q-dy*dz*d/(q*l),Math.sin(3*t)+q*d/l,j])
     }
-  }, [finalText, delay])
-
-  return display
+  }
+  return points
 }
 
-function Typewriter({ lines, className }) {
-  const [displayed, setDisplayed] = useState<any[]>([])
-  const [charIdx, setCharIdx] = useState(0)
-  const [lineIdx, setLineIdx] = useState(0)
-
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) { setDisplayed(lines); return }
-
-    if (lineIdx >= lines.length) return
-
-    const cur = lines[lineIdx]
-    if (charIdx <= cur.length) {
-      const t = setTimeout(() => {
-        setDisplayed(prev => {
-          const next = [...prev]
-          next[lineIdx] = cur.slice(0, charIdx)
-          return next
-        })
-        setCharIdx(c => c + 1)
-      }, 35)
-      return () => clearTimeout(t)
-    } else {
-      const t = setTimeout(() => {
-        setLineIdx(l => l + 1)
-        setCharIdx(0)
-      }, 120)
-      return () => clearTimeout(t)
+function Art({mode}:{mode:number}){
+  const ref=useRef<HTMLCanvasElement>(null)
+  useEffect(()=>{
+    const canvas=ref.current!
+    const ctx=canvas.getContext('2d')
+    if(!ctx) return
+    const pen=ctx
+    const dots=mode===0?trefoil():[]
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+    let w=0,h=0,x=0,y=0,tx=0,ty=0,frame=0,last=0,visible=false
+    function draw(now:number){
+      frame=0
+      if(!visible) return
+      if(!reduced.matches) frame=requestAnimationFrame(draw)
+      if(now-last<30 && now!==0) return
+      last=now
+      x+=(tx-x)*.08
+      y+=(ty-y)*.08
+      const t=reduced.matches?0:now/1000
+      pen.clearRect(0,0,w,h)
+      if(mode===0){
+        const a=t*.19+x*.75+.2, b=.48+Math.sin(t*.4)*.22+y*.65
+        const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b)
+        const size=Math.min(w,h)/8
+        pen.globalCompositeOperation='lighter'
+        for(const [px,py,pz,j] of dots){
+          const u=px*ca-py*sa,v=px*sa+py*ca
+          const z=pz*cb+v*sb, k=size*12/(12-z)
+          const r=(.019+.008*Math.cos(j*tau/38-t))*k
+          pen.globalAlpha=Math.min(1,Math.max(.09,.52+z*.17))
+          pen.fillStyle=j<14?'#2fffaf':j<26?'#00caff':'#aeffe0'
+          pen.fillRect(w*.5+u*k,h*.5+(v*cb-pz*sb)*k,r,r)
+        }
+        pen.globalAlpha=1
+      }else{
+        const gradient=pen.createLinearGradient(0,0,w,0)
+        gradient.addColorStop(0,'#11d1ff');gradient.addColorStop(.5,'#aeffcb');gradient.addColorStop(1,'#00ffbf')
+        pen.strokeStyle=gradient
+        for(let row=0;row<52;row++){
+          const p=row/51
+          pen.beginPath()
+          for(let col=0;col<=130;col++){
+            const u=col/130, v=u*8+x*.8
+            const wave=Math.sin(v+t*.68+p*4)*.105+Math.cos(v*1.7-t*.53+p*2)*.06
+            const height=.43+p*.5+wave+Math.sin(v*.65+2)*.18+y*.13
+            pen.lineTo(u*w,height*h)
+          }
+          pen.globalAlpha=.62*(1-p)+.04
+          pen.stroke()
+        }
+      }
     }
-  }, [charIdx, lineIdx, lines])
+    function restart(){cancelAnimationFrame(frame);draw(0)}
+    function resize(){
+      w=canvas.clientWidth; h=canvas.clientHeight
+      const ratio=Math.min(devicePixelRatio,2)
+      canvas.width=w*ratio;canvas.height=h*ratio
+      pen.setTransform(ratio,0,0,ratio,0,0);restart()
+    }
+    function move(e:PointerEvent){
+      if(reduced.matches) return
+      tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5
+    }
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;restart()})
+    const bounds=new ResizeObserver(resize)
+    bounds.observe(canvas);observer.observe(canvas)
+    window.addEventListener('pointermove',move)
+    reduced.addEventListener('change',restart)
+    return ()=>{observer.disconnect();bounds.disconnect();cancelAnimationFrame(frame);window.removeEventListener('pointermove',move);reduced.removeEventListener('change',restart)}
+  },[mode])
+  return <canvas className={s.canvas} ref={ref} aria-hidden="true"/>
+}
 
-  return (
-    <div className={className}>
-      {lines.map((_, i) => (
-        <div key={i} className={styles.typeLine}>
-          <span className={styles.prompt}>&gt;</span>
-          <span>{displayed[i] ?? ''}</span>
-          {lineIdx === i && charIdx <= lines[i].length && (
-            <span className={styles.cursor}>▋</span>
-          )}
+export default function Hero(){
+  const [mode,setMode]=useState(0)
+  useEffect(()=>{
+    const read=()=>setMode(Math.max(0,names.indexOf(new URLSearchParams(location.search).get('hero')||'')))
+    read()
+    window.addEventListener('popstate',read)
+    return ()=>window.removeEventListener('popstate',read)
+  },[])
+  return <section className={s.hero} id="home" data-mode={mode}>
+    <div className={s.stage} key={mode}>
+      <div className={s.copy}>
+        <p className={s.kicker}>{['Available for freelance','Sri Lanka  /  SLIIT','Founder  /  GODSOFDATA'][mode]}</p>
+        <h1>Arunod{' '}<span>Manohara{mode!==1 && '.'}</span></h1>
+        <p className={s.role}>Web Developer <span>&amp;</span> Cybersecurity Student</p>
+        <div className={s.links}>
+          <a href="#projects">View projects ↗</a>
+          <a href="#contact">Get in touch</a>
+          <a href="https://arunod.us/resume.pdf" target="_blank" rel="noopener noreferrer">CV ↗</a>
         </div>
-      ))}
-    </div>
-  )
-}
-
-const TERMINAL_LINES = [
-  "sys.init() — Booting portfolio v3.0",
-  "user: Arunod Manohara",
-  "role: Web Developer & Cybersecurity Student",
-  "base: SLIIT University, Sri Lanka",
-  "stack: Python | Java | Docker | WireGuard",
-  "status: OPEN_FOR_FREELANCE",
-]
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  show:   { opacity: 1, y: 0,  transition: { duration: 0.6, ease: [0.16,1,0.3,1] as any } }
-}
-
-const stagger = {
-  hidden: {},
-  show:   { transition: { staggerChildren: 0.12, delayChildren: 0.2 } }
-}
-
-export default function Hero() {
-  const name = useDecodeText('Arunod Manohara', 800)
-  const [ghRepo, setGhRepo] = useState({ name: 'Loading…', href: '#', updated: '' })
-
-  // Parallax refs — each layer drifts at a different speed
-  const orb1Ref = useParallax<HTMLDivElement>(-0.18)  // slow upward drift
-  const orb2Ref = useParallax<HTMLDivElement>(-0.28)  // slightly faster
-
-  useEffect(() => {
-    const CACHE_KEY = 'gh_repo_cache'
-    const CACHE_TTL = 60 * 60 * 1000 // 1 hour in ms
-
-    // Try serving from cache first (synchronous, no network)
-    try {
-      const cached = localStorage.getItem(CACHE_KEY)
-      if (cached) {
-        const { ts, data } = JSON.parse(cached)
-        if (Date.now() - ts < CACHE_TTL) {
-          setGhRepo(data)
-          return // skip network request
-        }
-      }
-    } catch { /* ignore corrupt cache */ }
-
-    // Defer network fetch until browser is idle — don't block LCP
-    const doFetch = () => {
-      fetch('https://api.github.com/users/arunodmanoharaofficial/repos?sort=updated&per_page=1')
-        .then(r => r.json())
-        .then(([repo]) => {
-          if (!repo) return
-          const diff = Math.floor((Date.now() - new Date(repo.pushed_at).getTime()) / 1000)
-          const units: [string, number][] = [['yr',31536000],['mo',2592000],['d',86400],['h',3600],['m',60],['s',1]]
-          let ago = 'just now'
-          for (const [l,s] of units) { const v = Math.floor(diff/s); if (v>=1){ago=`${v}${l} ago`;break} }
-          const result = { name: repo.full_name, href: repo.html_url, updated: `Updated ${ago}` }
-          setGhRepo(result)
-          try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: result })) }
-          catch { /* storage full — ignore */ }
-        })
-        .catch(() => setGhRepo({ name: 'arunodmanoharaofficial', href: 'https://github.com/arunodmanoharaofficial', updated: '' }))
-    }
-
-    // Use requestIdleCallback if available, else defer 2s
-    if ('requestIdleCallback' in window) {
-      const id = requestIdleCallback(doFetch, { timeout: 3000 })
-      return () => cancelIdleCallback(id)
-    } else {
-      const t = setTimeout(doFetch, 2000)
-      return () => clearTimeout(t)
-    }
-  }, [])
-
-  return (
-    <section id="home" className={styles.hero}>
-      <div className={`container ${styles.heroInner}`}>
-
-        {/* ── Left Column ── */}
-        <m.div
-          className={styles.left}
-          variants={stagger}
-          initial="hidden"
-          animate="show"
-        >
-          {/* System badge */}
-          <m.div variants={fadeUp} className={styles.sysBadge}>
-            <span className="chip active">System Online</span>
-            <span className="chip">v3.0.0</span>
-          </m.div>
-
-          {/* Name */}
-          <m.p variants={fadeUp} className={styles.hi} aria-hidden="true">
-            Hello, I&apos;m
-            <span className={styles.waveEmoji} aria-label="wave">👋</span>
-          </m.p>
-          <m.h1 variants={fadeUp} className={styles.title}>
-            <m.span
-              className={styles.name}
-              whileHover={{
-                scale: 1.03,
-                transition: { duration: 0.25, ease: 'easeOut' }
-              }}
-              title="Arunod Manohara"
-            >
-              {name || 'Arunod Manohara'}
-            </m.span>
-            <span className={styles.titleRole}>Web Developer &amp; Cybersecurity Student</span>
-          </m.h1>
-
-          {/* Hashtag & Founder */}
-          <m.div variants={fadeUp} className={styles.hashtagBox}>
-            <p className={styles.hashtag}>#arunodmanoharaofficial</p>
-            <p className={styles.founder}>
-              Founder of <span className={styles.godsofdata}>GODSOFDATA</span> Dev Team 🔱👑🚀
-            </p>
-          </m.div>
-
-          {/* Terminal typewriter */}
-          <m.div variants={fadeUp} className={styles.terminal}>
-            <div className={styles.termHeader}>
-              <span className={styles.dot} style={{ background:'#ff5f57' }} />
-              <span className={styles.dot} style={{ background:'#febc2e' }} />
-              <span className={styles.dot} style={{ background:'#28c840' }} />
-              <span className={styles.termTitle}>terminal — zsh</span>
-            </div>
-            <Typewriter lines={TERMINAL_LINES} className={styles.termBody} />
-          </m.div>
-
-          {/* CTAs */}
-          <m.div variants={fadeUp} className={styles.ctas}>
-            <a href="#social" className="btn btn-primary">🔗 Establish Connection</a>
-            <a href="#about" className="btn btn-ghost">📁 Access Dossier</a>
-            <a
-              href="https://arunod.us/resume.pdf"
-              target="_blank" rel="noreferrer noopener"
-              className="btn btn-ghost"
-            >📄 View Resume</a>
-          </m.div>
-        </m.div>
-
-        {/* ── Right Column ── */}
-        <m.div
-          className={styles.right}
-          initial={{ opacity:0, x:40 }}
-          animate={{ opacity:1, x:0 }}
-          transition={{ duration:0.8, ease:[0.16,1,0.3,1], delay:0.4 }}
-        >
-          {/* Featured Project Card */}
-          <div className={`${styles.projectCard} glass-card`}>
-            <div className={styles.cardGlow} />
-            <div className={styles.cardHeader}>
-              <span className="chip active">Active Deployment</span>
-              <h2 className={styles.cardTitle}>Secure VPN Orchestrator</h2>
-              <p className={styles.cardTagline}>Automated VPN provisioning with Docker + WireGuard</p>
-            </div>
-
-            <div className={styles.cardMedia}>
-              <div className={styles.mediaTerminal}>
-                <div className={styles.mediaTermHeader}>
-                  <span />
-                  <span className={styles.mediaTermLabel}>system.log</span>
-                </div>
-                <div className={styles.mediaTermBody}>
-                  <p><span className={styles.green}>✓</span> WireGuard tunnel established</p>
-                  <p><span className={styles.green}>✓</span> Docker containers healthy</p>
-                  <p><span className={styles.cyan}>●</span> Monitoring: ACTIVE</p>
-                  <p><span className={styles.green}>✓</span> Encryption: AES-256</p>
-                  <p className={styles.typing}><span className={styles.green}>$</span> awaiting input<span className={styles.cursor}>▋</span></p>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.stackBadges}>
-              {['Python', 'Docker', 'WireGuard', 'Linux'].map(t => (
-                <span key={t} className="terminal-tag">{t}</span>
-              ))}
-            </div>
-
-            <div className={styles.cardActions}>
-              <a href="https://arunod.us/" target="_blank" rel="noopener" className="btn btn-primary">Launch Live</a>
-              <a href="https://github.com/arunodmanoharaofficial" target="_blank" rel="noopener" className="btn btn-ghost">Source Code</a>
-            </div>
-          </div>
-
-          {/* Status Panel */}
-          <div className={`${styles.statusPanel} glass-card`}>
-            <div className={styles.statusRow}>
-              <span className="status-dot" />
-              <span className={styles.statusText}>Open for freelance</span>
-            </div>
-            <div className={styles.divider} />
-            <div className={styles.statusRow}>
-              <span className={styles.ghIcon}>⬡</span>
-              <div>
-                <a href={ghRepo.href} className={styles.ghLink} target="_blank" rel="noopener">{ghRepo.name}</a>
-                <small className="muted">{ghRepo.updated}</small>
-              </div>
-            </div>
-            <div className={styles.divider} />
-            <div className={styles.pillRow}>
-              <span className="muted" style={{fontSize:'0.72rem'}}>Active research:</span>
-              <span className="pill">Kubernetes</span>
-              <span className="pill">Threat Modeling</span>
-              <span className="pill">Rust</span>
-            </div>
-          </div>
-        </m.div>
       </div>
-
-      {/* Decorative floating orbs — parallax depth layers */}
-      <div ref={orb1Ref} className={styles.orb1} aria-hidden="true" />
-      <div ref={orb2Ref} className={styles.orb2} aria-hidden="true" />
-    </section>
-  )
+      {mode===2?<div className={s.poster}>
+        <div className={s.print}>
+          <Image src="/profile.jpg" width={420} height={420} alt="Arunod Manohara"/>
+          <div><b>AM</b><span>SRI LANKA</span></div>
+        </div>
+      </div>:<Art mode={mode}/>}
+    </div>
+    <div className={s.picker} role="group" aria-label="Choose hero concept">
+      {names.map((name,i)=><button key={name} type="button" aria-pressed={i===mode} onClick={()=>{
+        setMode(i)
+        const url=new URL(location.href)
+        url.searchParams.set('hero',name)
+        history.replaceState(history.state,'',url)
+      }}>0{i+1} {name}</button>)}
+    </div>
+  </section>
 }
