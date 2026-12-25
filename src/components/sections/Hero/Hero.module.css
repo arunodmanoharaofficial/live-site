@@ -1,4 +1,4 @@
-section.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;padding:106px 0 42px;min-height:100svh;overflow:hidden;--accent:#45ffbd;background:linear-gradient(110deg,#00100b99,transparent)}
+section.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;padding:106px 0 42px;min-height:100svh;overflow:hidden;--accent:#b7ff4d;background:linear-gradient(110deg,#00100b99,transparent)}
 .stage{width:min(1136px,91%);margin:auto;display:grid;grid-template-columns:52% 48%;align-items:center}
 .copy{position:relative;z-index:1}
 .kicker{font:600 .79rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);display:flex;gap:.8rem;align-items:center;margin-bottom:1.2rem}
@@ -11,7 +11,6 @@ section.hero{position:relative;isolation:isolate;display:flex;flex-direction:col
 .links a{font:600 .95rem var(--font-body);color:#eefff8;text-decoration:none;padding:.9rem 0;transition:transform .24s}
 .links a:first-child{background:var(--accent);border-radius:99px;color:#01231b;padding:1rem 1.45rem}
 .links a:hover{transform:translateY(-3px);text-decoration:underline}
-.hero{--accent:#b7ff4d}
 .hero .stage{grid-template-columns:41% 59%}
 .hero .copy{grid-column:2;grid-row:1;padding-left:7%}
 .hero h1{text-transform:uppercase;font-size:clamp(3.5rem,6.3vw,5.8rem);font-weight:900}
