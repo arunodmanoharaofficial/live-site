@@ -13,6 +13,7 @@ export default function Hardware() {
   const player = useRef<HTMLVideoElement>(null)
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
+  const [ready,setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const [manual, setManual] = useState(false)
 
@@ -46,6 +47,20 @@ export default function Hardware() {
       else update()
     }
     function playback() { seekingFromScroll = false }
+    const controller = new AbortController()
+    let url = ''
+    // A local object URL allows frame seeking even without HTTP range support.
+    fetch('/tracker-assembly.mp4', { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Video unavailable')
+        return response.blob()
+      })
+      .then(blob => {
+        if (controller.signal.aborted) return
+        url = URL.createObjectURL(blob)
+        video.src = url
+      })
+      .catch(() => { if (!controller.signal.aborted) video.src = '/tracker-assembly.mp4' })
     sync()
     video.addEventListener('play', playback)
     video.addEventListener('loadeddata', sync)
@@ -54,6 +69,8 @@ export default function Hardware() {
     window.addEventListener('resize', scroll)
     reduced.addEventListener('change', sync)
     return () => {
+      controller.abort()
+      if (url) URL.revokeObjectURL(url)
       cancelAnimationFrame(frame)
       video.removeEventListener('play', playback)
       video.removeEventListener('loadeddata', sync)
@@ -80,18 +97,18 @@ export default function Hardware() {
       </div>
       <div className={styles.drawing}>
         <video ref={player} className={styles.art} width="864" height="648" muted playsInline loop preload="auto"
-          aria-label="3D assembly of the TrackerOS concept board" poster="/tracker-board.jpg" src="/tracker-assembly.mp4"
+          aria-label="3D assembly of the TrackerOS concept board" poster="/tracker-board.jpg" onLoadedData={() => setReady(true)}
           onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
           onTimeUpdate={e => { if (!e.currentTarget.paused) setStep(Math.max(0,Math.min(2,Math.floor(3-Math.abs(3-e.currentTarget.currentTime))))) }}
           onError={() => setFailed(true)} />
         <div className={styles.tools}>
           <small>3D concept · 6s</small>
           {failed ? <a href="/tracker-assembly.mp4">Open MP4 ↗</a> :
-          <button type="button" onClick={()=>{
+          <button type="button" disabled={!ready} onClick={()=>{
             const video=player.current!
             if (video.paused) video.play().catch(()=>setFailed(true))
             else video.pause()
-          }}>{playing ? 'Ⅱ Pause video' : '▶ Play video'}</button>}
+          }}>{!ready ? 'Loading…' : playing ? 'Ⅱ Pause video' : '▶ Play video'}</button>}
         </div>
       </div>
       <div className={styles.parts}>
