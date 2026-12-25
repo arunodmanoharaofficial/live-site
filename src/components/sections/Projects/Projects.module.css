@@ -12,7 +12,7 @@
 .bar { padding-block:.65rem; }
 .bar button { border:1px solid #2e705d; background:#082b22; padding:.7rem .9rem; color:#73ffd2; font:inherit; border-radius:2rem; cursor:pointer; }
 .bar button:hover,.bar button:focus-visible { background:#135642; color:white; }
-.bus { offset-distance:48%; offset-rotate:0deg; offset-anchor: center; animation: ride 12s ease-in-out -5s infinite alternate; }
+.bus { offset-distance:48%; offset-rotate:0deg; offset-anchor: 0px 0px; animation: ride 12s ease-in-out -5s infinite alternate; }
 .panel[data-paused="true"] .bus { animation-play-state: paused; }
 @keyframes ride { 0%,5% { offset-distance:0%; } 95%,100% { offset-distance:100%; } }
 @media(max-width:850px) { .wrap { grid-template-columns:100%; } .body { max-width:none; } }
