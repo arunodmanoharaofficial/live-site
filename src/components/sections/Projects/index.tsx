@@ -1,6 +1,5 @@
 "use client"
 import { useState } from 'react'
-import Hardware from './Hardware'
 import styles from './Projects.module.css'
 
 const route = 'M55 263 H124 Q138 263 149 252 L222 179 Q233 168 248 168 H355 Q370 168 380 158 L449 89 Q460 78 475 78 H543'
@@ -19,7 +18,6 @@ export default function Projects() {
             {['ESP32-C3-MINI-1-NX4', 'SAM-M10Q', 'C++', 'Cloudflare Workers'].map(t => <li key={t}>{t}</li>)}
           </ul>
           <p className={styles.status}>Firmware coming to GitHub</p>
-          <a href="#hardware" style={{display:'inline-block',color:'#86ffe0',marginTop:'1rem'}}>Explore hardware ↓</a>
         </div>
         <figure className={styles.panel} data-paused={paused}>
           <figcaption>Route demo <span>Simulated data</span></figcaption>
@@ -59,7 +57,6 @@ export default function Projects() {
           </div>
         </figure>
       </div>
-      <Hardware />
     </section>
   )
 }
