@@ -1,74 +1,39 @@
-# 🌐 Arunod Manohara · Personal Portfolio
+# Arunod Manohara · Portfolio
 
-A terminal-inspired personal portfolio built with **Next.js, React, and TypeScript**, with animated sections, social links, and contact information.
+[Visit the portfolio](https://www.arunod.us) · [GitHub](https://github.com/arunodmanoharaofficial) · [Email](mailto:contact@arunod.us)
 
-[Visit arunod.us](https://www.arunod.us) · [GitHub profile](https://github.com/arunodmanoharaofficial) · [Contact](mailto:contact@arunod.us)
+A single-page Next.js portfolio built with React, TypeScript, CSS Modules and Framer Motion. The seven sections share a floating navigation dock.
 
-## Preview
+- Home and About introduce Arunod through a portrait and an interactive ID card.
+- Stack shows two scrolling rows of tools. Projects includes a simulated TrackerOS bus route with pause and resume controls.
+- Playlist pairs a vinyl animation with Spotify. Social and Contact feature orbiting links and an animated envelope.
 
-![Public website desktop preview, captured 17 October 2026](https://raw.githubusercontent.com/arunodmanoharaofficial/arunodmanoharaofficial/main/assets/previews/portfolio-20261017.jpg)
+## Local development
 
-This historical screenshot shows the project card in the hero. The current portfolio also includes TrackerOS and an interactive social section.
+Use Node.js 22.13+ or 24 and npm. Run these commands from the repository root.
 
-## What is included
-
-- Home, About, Tech Stack, Projects, Playlist, Social, and Contact sections.
-- A terminal-inspired interface with motion and visual effects.
-- A simulated TrackerOS bus route with pause and resume controls.
-- Two scrolling skill rows, orbiting social links and a navigation pulse.
-- CSS Modules for component styles.
-- Static export configuration for static hosting.
-
-## Technology
-
-| Area | Tools |
-| --- | --- |
-| Framework | Next.js App Router, React |
-| Language | TypeScript |
-| Styling | CSS Modules and global CSS |
-| Animation | Framer Motion |
-
-## Run locally
-
-Use a Node.js version supported by the installed Next.js release and npm.
-
-```bash
-git clone https://github.com/arunodmanoharaofficial/live-site.git
-cd live-site
+```sh
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open [localhost:3000](http://localhost:3000).
 
-## Build for static hosting
+## Checks and deployment
 
-```bash
-npm run build
-```
+Run `npm run check` before publishing. It runs ESLint, generates Next.js route types, checks TypeScript and builds the static site. You can also run each step separately with `npm run lint`, `npm run typecheck` and `npm run build`.
 
-`next.config.mjs` sets `output: 'export'`, so the generated static site is written to `out/`. Publish that directory with your static hosting provider.
+Publish the generated `out/` directory. The build downloads fonts through `next/font` and serves them locally. Next.js regenerates `next-env.d.ts` and TypeScript recreates its incremental cache.
 
-The existing `npm start` script invokes `next start`; use a static file server for the exported `out/` directory instead. The existing lint script invokes `next lint`; it needs updating for the current Next.js toolchain before it can be used as a validation gate.
+## Editing the site
 
-## Source map
-
-| Location | Purpose |
+| Path | Purpose |
 | --- | --- |
-| `src/app/page.tsx` | Main page composition |
-| `src/app/layout.tsx` | Root layout |
-| `src/app/globals.css` | Global styling |
-| `src/components/sections/` | Main content sections |
+| `src/app/page.tsx` | Section order and shared effects |
+| `src/app/layout.tsx` | Fonts, metadata and structured data |
+| `src/components/sections/` | Content, interactions and section styles |
+| `src/components/layout/` | Navigation dock and signature footer |
 | `src/components/ui/` | Cursor, scroll progress and background effects |
-| `src/components/layout/` | Navigation and footer |
-| `public/` | Static images, icons, and metadata files |
+| `public/` | Portrait, icons, manifest, sitemap and hosting headers |
 
-## Project work
-
-This repository records the migration from Vite to Next.js, static export setup, font and scroll performance work, and the V3 portfolio updates. The earlier globe experiment is preserved on [archive/globe-5344928](https://github.com/arunodmanoharaofficial/live-site/tree/archive/globe-5344928).
-
-A practical design decision is to keep reusable visual components separate from content sections. Static export supports hosting the generated portfolio without a persistent Next.js application server.
-
-## Customization
-
-Edit content in `src/components/sections/`, shared navigation in `src/components/layout/`, and public assets in `public/`. Review personal text, social links, and contact details before reusing the project.
+The earlier globe experiment is preserved on [archive/globe-5344928](https://github.com/arunodmanoharaofficial/live-site/tree/archive/globe-5344928).

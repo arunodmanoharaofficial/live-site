@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Inter } from 'next/font/google';
+import { ADLaM_Display, JetBrains_Mono, Inter } from 'next/font/google';
 import './globals.css';
+
+const heading = ADLaM_Display({ subsets: ["latin"], weight: "400", variable: "--nf-heading", display: "swap" });
 
 /* ── Self-hosted fonts via next/font (eliminates CLS + external requests) ── */
 const jetbrainsMono = JetBrains_Mono({
@@ -88,12 +90,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" prefix="og: https://ogp.me/ns#" className={`${jetbrainsMono.variable} ${inter.variable}`}>
+    <html lang="en" prefix="og: https://ogp.me/ns#" className={`${jetbrainsMono.variable} ${inter.variable} ${heading.variable}`}>
       <head>
-        <meta name="revisit-after" content="7 days" />
-        <meta name="language" content="English" />
-        <link rel="dns-prefetch" href="https://api.github.com" />
-        
+
         {/* JSON-LD Structured Data */}
         <script
           type="application/ld+json"
@@ -165,15 +164,7 @@ export default function RootLayout({
                   "about": { "@id": "https://www.arunod.us/#person" },
                   "publisher": { "@id": "https://www.arunod.us/#person" },
                   "author": { "@id": "https://www.arunod.us/#person" },
-                  "keywords": "Arunod Manohara, arunodmanoharaofficial, cybersecurity, web developer, SLIIT",
-                  "potentialAction": {
-                    "@type": "SearchAction",
-                    "target": {
-                      "@type": "EntryPoint",
-                      "urlTemplate": "https://www.arunod.us/?q={search_term_string}"
-                    },
-                    "query-input": "required name=search_term_string"
-                  }
+                  "keywords": "Arunod Manohara, arunodmanoharaofficial, cybersecurity, web developer, SLIIT"
                 },
                 {
                   "@type": "ProfilePage",
@@ -187,28 +178,15 @@ export default function RootLayout({
           }}
         />
 
-        {/* ADLaM Display — specialty font loaded externally (JetBrains Mono + Inter are self-hosted via next/font) */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=ADLaM+Display&display=swap"
-          rel="stylesheet"
-        />
-
         {/* Favicons */}
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-        <link rel="preload" as="image" href="/profile.jpg" fetchPriority="high" />
-        
         <meta name="referrer" content="strict-origin-when-cross-origin" />
         <meta name="geo.region" content="LK" />
         <meta name="geo.placename" content="Sri Lanka" />
-        
-        <noscript>
-          <style dangerouslySetInnerHTML={{ __html: `.reveal { opacity: 1 !important; transform: none !important; }` }} />
-        </noscript>
+
       </head>
       <body>
         {children}
