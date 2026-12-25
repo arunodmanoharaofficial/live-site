@@ -1,103 +1,78 @@
-"use client";
-import { m } from 'framer-motion'
+"use client"
+import Image from 'next/image'
+import { useEffect, useRef, useState } from 'react'
 import styles from './Contact.module.css'
 
+const email = 'contact@arunod.us'
+
 export default function Contact() {
+  const scene = useRef<HTMLAnchorElement>(null)
+  const address = useRef<HTMLAnchorElement>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const [visible,setVisible] = useState(false)
+  const [status,setStatus] = useState('')
+
+  useEffect(()=>{
+    const observer = new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting), {threshold:0.25})
+    observer.observe(scene.current!)
+    return ()=>{ observer.disconnect(); window.clearTimeout(timer.current) }
+  },[])
+
+  async function copy(){
+    window.clearTimeout(timer.current)
+    try {
+      await navigator.clipboard.writeText(email)
+      setStatus('Email copied')
+    } catch {
+      const selection = window.getSelection()
+      if (selection && address.current) {
+        selection.selectAllChildren(address.current)
+        setStatus('Email selected — copy manually')
+      } else setStatus('Select and copy the address')
+    }
+    timer.current=window.setTimeout(()=>setStatus(''),2600)
+  }
+
   return (
-    <section id="contact">
-      <div className="container">
-        <m.div
-          className={`${styles.card} glass-card`}
-          initial={{ opacity:0, y:40 }}
-          whileInView={{ opacity:1, y:0 }}
-          viewport={{ once:true }}
-          transition={{ duration:0.7, ease:[0.16,1,0.3,1] }}
-        >
-          <div className={styles.glow1} aria-hidden="true" />
-          <div className={styles.glow2} aria-hidden="true" />
-
-          {/* Terminal header */}
-          <div className={styles.termHeader}>
-            <span className={styles.dot} style={{background:'#ff5f57'}}/>
-            <span className={styles.dot} style={{background:'#febc2e'}}/>
-            <span className={styles.dot} style={{background:'#28c840'}}/>
-            <span className={styles.termLabel}>handshake.init</span>
+    <section id="contact" aria-labelledby="contact-title">
+      <div className={`container ${styles.layout}`}>
+        <div className={styles.content}>
+          <span className="section-label">06. Contact</span>
+          <h2 id="contact-title" className={styles.heading}>Let’s build<br/><span>something.</span></h2>
+          <p className={styles.intro}>Working on a web app or a connected device? Tell me what you’re building. I’ll get back to you within 24 hours.</p>
+          <div className={styles.actions}>
+            <a ref={address} className={styles.email} href={'mailto:'+email}>{email}</a>
+            <button className={styles.copy} type="button" onClick={copy} aria-label="Copy email address" title="Copy email address">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                {status==='Email copied'?<path d="m4 12 5 5L20 6"/>:<><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></>}
+              </svg>
+            </button>
           </div>
-
-          <div className={styles.body}>
-            <div className={styles.left}>
-              <span className="section-label">06. Contact</span>
-              <h2 className="section-heading">
-                Get in <span className="hl">Touch</span>
-              </h2>
-              <p className="section-subtitle" aria-hidden="true">🤝 Initiate Secure Handshake</p>
-              <p className={styles.desc}>
-                Architecting security-first products or auditing infrastructure hardening?
-                Transmit a request and obtain secure confirmation within 24 hours.
-              </p>
-
-              <div className={styles.infoRows}>
-                <div className={styles.infoRow}>
-                  <span className={styles.infoKey}>email</span>
-                  <a href="mailto:contact@arunod.us" className={styles.infoVal}>contact@arunod.us</a>
-                </div>
-                <div className={styles.infoRow}>
-                  <span className={styles.infoKey}>university</span>
-                  <span className={styles.infoVal}>SLIIT University, Sri Lanka</span>
-                </div>
-                <div className={styles.infoRow}>
-                  <span className={styles.infoKey}>status</span>
-                  <span className={styles.infoValGreen}>
-                    <span className="status-dot" style={{width:'7px',height:'7px'}}/>
-                    Open for Collaboration
-                  </span>
-                </div>
-              </div>
-
-              <div className={styles.actions}>
-                <a
-                  href="mailto:contact@arunod.us?subject=Secure%20Handshake%20Initiated"
-                  className="btn btn-primary"
-                >📨 Transmit Encrypted Email</a>
-                <a
-                  href="https://www.linkedin.com/in/arunod-manohara-7613b6230/"
-                  target="_blank" rel="noreferrer noopener"
-                  className="btn btn-ghost"
-                >🔗 Secure Protocol (LinkedIn)</a>
-              </div>
-
-              <small className={styles.note}>
-                🔒 All transmissions validated via TLS endpoint encryption protocols.
-              </small>
+          <span role="status" className={styles.feedback}>{status}</span>
+          <div className={styles.meta}>
+            <a href="https://www.linkedin.com/in/arunod-manohara-7613b6230/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <span>SLIIT University, Sri Lanka</span>
+          </div>
+        </div>
+        <a className={styles.scene} ref={scene} data-open={visible} href={'mailto:'+email} aria-label="Write an email to Arunod">
+          <div className={styles.envelope} aria-hidden="true">
+            <div className={styles.flap}/>
+            <div className={styles.letter}>
+              <Image src="/profile.jpg" width={60} height={60} alt="" />
+              <small>TO / 01</small>
+              <b>Arunod Manohara</b>
+              <span>Open for collaboration</span>
             </div>
-
-            {/* Decorative terminal */}
-            <div className={styles.right} aria-hidden="true">
-              <div className={styles.miniTerm}>
-                <div className={styles.miniTermH}>
-                  <span className={styles.miniDot}/>
-                  <span className={styles.miniLabel}>secure_channel.sh</span>
-                </div>
-                <div className={styles.miniTermBody}>
-                  {[
-                    '$ ./handshake --init',
-                    '> Generating RSA-4096 keypair…',
-                    '> TLS 1.3 session established',
-                    '> Channel encrypted ✓',
-                    '> Awaiting your message…',
-                    '',
-                    '$ _',
-                  ].map((line, i) => (
-                    <p key={i} className={line.startsWith('$') ? styles.cmd : line.startsWith('>') ? styles.info : styles.blank}>
-                      {line || <span>&nbsp;</span>}
-                    </p>
-                  ))}
-                  <p className={styles.cmd}>$ <span className={styles.termCursor}>▋</span></p>
-                </div>
-              </div>
+            <div className={styles.pocket}/>
+            <div className={styles.fold}/>
+            <div className={styles.seal}>
+              <svg viewBox="0 0 32 32" width="55%" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                <path d="M3 14 29 3l-9 26-6-11Z M14 18 29 3"/>
+              </svg>
             </div>
           </div>
-        </m.div>
+          <span className={styles.caption}>Write an email ↗</span>
+        </a>
       </div>
     </section>
   )
