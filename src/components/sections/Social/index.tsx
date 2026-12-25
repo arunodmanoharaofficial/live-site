@@ -1,5 +1,6 @@
 "use client";
-import { m } from 'framer-motion'
+import type { CSSProperties, PointerEvent } from 'react'
+import { m, useReducedMotion } from 'framer-motion'
 import styles from './Social.module.css'
 
 const socials = [
@@ -65,12 +66,21 @@ const socials = [
   },
 ]
 
+function spotlight(event: PointerEvent<HTMLAnchorElement>) {
+  if (event.pointerType !== 'mouse') return
+  const link = event.currentTarget
+  const bounds = link.getBoundingClientRect()
+  link.style.setProperty('--x', (event.clientX - bounds.left) + 'px')
+  link.style.setProperty('--y', (event.clientY - bounds.top) + 'px')
+}
+
 export default function Social() {
+  const reduce = useReducedMotion()
   return (
     <section id="social">
       <div className="container">
         <m.div
-          initial={{ opacity:0, y:20 }}
+          initial={reduce ? false : { opacity:0, y:20 }}
           whileInView={{ opacity:1, y:0 }}
           viewport={{ once:true }}
           transition={{ duration:0.6 }}
@@ -91,13 +101,16 @@ export default function Social() {
               rel="noreferrer noopener me"
               aria-label={s.name}
               className={`${styles.card} glass-card`}
-              style={{ '--social-color': s.color } as any}
-              initial={{ opacity:0, y:30, scale:0.95 }}
-              whileInView={{ opacity:1, y:0, scale:1 }}
+              style={{ '--social-color': s.color, '--phase': (i * 0.32) + 's' } as CSSProperties}
+              onPointerMove={reduce ? undefined : spotlight}
+              initial={reduce ? false : { opacity:0, x:i < 3 ? -32 : 32, y:12, scale:0.97 }}
+              whileInView={{ opacity:1, x:0, y:0, scale:1 }}
               viewport={{ once:true }}
-              transition={{ delay: i * 0.07, duration:0.5, ease:[0.16,1,0.3,1] }}
-              whileHover={{ y: -6, transition: { duration: 0.2 } }}
+              transition={{ delay: reduce ? 0 : i * 0.09, duration:reduce ? 0 : 0.65, ease:[0.16,1,0.3,1] }}
+              whileHover={reduce ? undefined : { y: -4, transition: { duration: 0.2 } }}
+              whileTap={reduce ? undefined : { scale: 0.98 }}
             >
+              <span aria-hidden="true" className={styles.signal} />
               <div className={styles.cardGlow} />
               <div className={styles.iconBox}>
                 {s.icon}
@@ -106,7 +119,7 @@ export default function Social() {
                 <strong className={styles.sName}>{s.name}</strong>
                 <span className={styles.sHandle}>{s.handle}</span>
               </div>
-              <div className={styles.arrow}>→</div>
+              <div className={styles.arrow}>↗</div>
             </m.a>
           ))}
         </div>

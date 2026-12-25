@@ -1,10 +1,14 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
 
-.card {
+.grid .card {
+  border-radius: 999px;
+  isolation: isolate;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--social-color) 6%, #03110d), #06120fee);
+  transition: background-color .3s, border-color .3s, box-shadow .3s;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -18,19 +22,19 @@
 .cardGlow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at top left, color-mix(in srgb, var(--social-color) 8%, transparent) 0%, transparent 60%);
+  background: radial-gradient(155px circle at var(--x, 20%) var(--y, 50%), color-mix(in srgb, var(--social-color) 24%, transparent), transparent);
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
 }
 
-.card:hover .cardGlow { opacity: 1; }
-.card:hover { border-color: color-mix(in srgb, var(--social-color) 35%, transparent); }
+.grid .card:is(:hover,:focus-visible,:active) .cardGlow { opacity: 1; }
+.grid .card:is(:hover,:focus-visible,:active) { border-color: color-mix(in srgb, var(--social-color) 35%, transparent); }
 
 .iconBox {
   width: 46px;
   height: 46px;
-  border-radius: var(--radius-md);
+  border-radius: 50%;
   background: color-mix(in srgb, var(--social-color) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--social-color) 20%, transparent);
   display: flex;
@@ -38,7 +42,7 @@
   justify-content: center;
   flex-shrink: 0;
   color: var(--social-color);
-  transition: box-shadow 0.3s ease;
+  transition: box-shadow .3s, transform .42s cubic-bezier(.22,1.7,.38,1);
 }
 
 .iconBox svg {
@@ -46,7 +50,7 @@
   height: 22px;
 }
 
-.card:hover .iconBox {
+.grid .card:is(:hover,:focus-visible,:active) .iconBox {
   box-shadow: 0 0 20px color-mix(in srgb, var(--social-color) 35%, transparent);
 }
 
@@ -67,7 +71,7 @@
 .sHandle {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--text-muted);
+  color: #9ebbb2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -80,12 +84,15 @@
   flex-shrink: 0;
 }
 
-.card:hover .arrow {
+.grid .card:is(:hover,:focus-visible,:active) .arrow {
   color: var(--social-color);
-  transform: translateX(4px);
+  transform: translate(3px,-3px);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 1000px) {
+  .grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
   .grid { grid-template-columns: 1fr; }
   .card { padding: 0.9rem 1rem; min-height: 44px; }
   .iconBox { width: 40px; height: 40px; }
@@ -96,4 +103,39 @@
   .card { padding: 0.75rem 0.8rem; gap: 0.75rem; }
   .sName { font-size: 0.82rem; }
   .sHandle { font-size: 0.68rem; }
+}
+
+.grid .card:focus-visible { outline: 2px solid #00f5b3; outline-offset: 3px; }
+.grid .card:is(:hover,:focus-visible,:active) .iconBox { transform: rotate(-9deg) scale(1.1); }
+.iconBox, .text, .arrow { position: relative; }
+.arrow { color: #89aba1; font-size: 1.25rem; }
+.signal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  background: #dcfff9;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 5px 2px var(--social-color), 0 0 13px 4px #00ffc980;
+  opacity: 0;
+}
+@supports (offset-path: inset(1px round 50px)) {
+  .signal {
+    offset-path: inset(1px round 999px);
+    animation: circuit 5.6s linear var(--phase) infinite;
+  }
+  .card:nth-child(n+4) .signal { animation-direction: reverse; }
+  .card:is(:hover,:focus-visible,:active) .signal { animation: none; }
+}
+@keyframes circuit {
+  0% { offset-distance: 0%; opacity: 0; }
+  5%, 60% { opacity: .95; }
+  68%, 100% { offset-distance: 100%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid .card .signal { animation: none; }
+  .grid .card, .grid .card * { transition: none; }
+  .grid .card:is(:hover,:focus-visible,:active) :is(.iconBox,.arrow) { transform: none; }
 }
