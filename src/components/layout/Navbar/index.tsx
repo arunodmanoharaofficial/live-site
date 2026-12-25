@@ -111,7 +111,7 @@ export default function Navbar() {
                 key={l.href}
                 href={l.href}
                 className={styles.mobileLink}
-                aria-current={active===l.href.slice(1)?'page':undefined}
+                aria-current={current===i?'page':undefined}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: reduced ? 0 : i * 0.05, duration: reduced ? 0 : .25 }}
