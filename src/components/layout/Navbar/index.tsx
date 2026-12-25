@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, type MouseEvent } from 'react'
 import Image from 'next/image'
 import { m, AnimatePresence, useReducedMotion } from 'framer-motion'
 import styles from './Navbar.module.css'
@@ -14,122 +14,130 @@ const links = [
   { href: '#contact',  label: 'Contact' },
 ]
 
+const paths = [
+  'M3 10 12 3l9 7v10H15v-6H9v6H3Z',
+  'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0',
+  'M2 7l10-5 10 5-10 5Z M2 12l10 5 10-5M2 17l10 5 10-5',
+  'M3 19V5h7l3 3h8v11Z M7 12l2 2-2 2m5 0h4',
+  'M9 17V5l12-2v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 0 1 7 0ZM21 15a3.5 3 0 1 1-7 0 3.5 3 0 0 1 7 0Z',
+  'M8 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm13-7a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM21 19a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM8 11l7-5M8 13l7 5',
+  'M2 6h20v13H2ZM2 6l10 8L22 6'
+]
+
+function Icon({index}:{index:number}) {
+  return <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[index]}/></svg>
+}
+
 export default function Navbar() {
   const reduced = useReducedMotion()
-  const bar = useRef<HTMLDivElement>(null)
-  const [route, setRoute] = useState('')
-  const [preview, setPreview] = useState('')
-  const [scrolled, setScrolled] = useState(false)
-  const [open, setOpen] = useState(false)
-  const [active, setActive] = useState('home')
+  const [open,setOpen] = useState(false)
+  const [current,setCurrent] = useState(0)
+  const [hover,setHover] = useState<number|null>(null)
+  const burger = useRef<HTMLButtonElement>(null)
+  const settling = useRef<number | null>(null)
+  const syncSection = useRef<() => void>(()=>{})
 
-  const target = preview || active
-  useEffect(() => {
-    const root = bar.current!
-    const avatar = root.querySelector('img')!
-    const menu = root.querySelector('nav')!
-    const brand = root.querySelector('a')!
-    function measure() {
-      const rect = root.getBoundingClientRect()
-      const start = avatar.getBoundingClientRect()
-      const mobile = !menu.offsetWidth
-      const end = (mobile ? root.querySelector('button') : menu.querySelector('a[href="#'+target+'"]'))?.getBoundingClientRect()
-      if (!end) return
-      const x = start.left - rect.left + start.width/2
-      const y = rect.height - 5
-      const stop = end.left - rect.left + end.width/2
-      const gap = brand.getBoundingClientRect().right - rect.left + 12
-      const peak = mobile ? gap+8 : gap+Math.max(0,(menu.getBoundingClientRect().left-rect.left-gap-65)*.36)
-      const pulse = peak+60 < (mobile ? stop-110 : stop) ? ' H'+peak+' l6 -6 6 6 6 -17 6 14 6 -29 7 32 6 -11 6 11 h8' : ''
-      setRoute('M'+x+' '+(start.bottom-rect.top)+' Q'+x+' '+y+' '+(x+10)+' '+y+pulse+' H'+stop+' V'+(end.bottom-rect.top))
-    }
-    const observer = new ResizeObserver(measure)
-    ;[root,brand,menu].forEach(el=>observer.observe(el))
-    measure()
-    return () => observer.disconnect()
-  }, [target])
+  // Let native fragment scrolling run without selecting intermediate tabs.
+  function settleAfter(ms:number) {
+    if (settling.current !== null) window.clearTimeout(settling.current)
+    settling.current = window.setTimeout(()=>{
+      settling.current = null
+      syncSection.current()
+    },ms)
+  }
 
-  useEffect(() => {
-    let ticking = false
+  function navigate(event:MouseEvent<HTMLAnchorElement>,index:number) {
+    if(event.button!==0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    setOpen(false)
+    setHover(null)
+    setCurrent(index)
+    settleAfter(450)
+  }
 
-    const onScroll = () => {
-      if (ticking) return
-      ticking = true
-      requestAnimationFrame(() => {
-        setScrolled(window.scrollY > 40)
-        const sections = document.querySelectorAll('section[id]')
-        let cur = 'home'
-        const y = Math.max(110,window.innerHeight*.28)
-        sections.forEach(s => { if (s.getBoundingClientRect().top <= y) cur = s.id })
-        if(window.scrollY+window.innerHeight >= document.documentElement.scrollHeight-2) cur='contact'
-        setActive(cur)
-        ticking = false
+  const selected = hover ?? current
+  const next = (current + 1) % links.length
+
+  useEffect(()=>{
+    let frame=0
+    function update(){
+      frame=0
+      if(settling.current!==null) return
+      let index=0
+      links.forEach(({href},i)=>{
+        const element=document.getElementById(href.slice(1))
+        if(element && element.getBoundingClientRect().top<=Math.max(106,innerHeight*.28)) index=i
       })
+      if(scrollY+innerHeight>=document.documentElement.scrollHeight-2) index=links.length-1
+      setCurrent(index)
     }
-
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    syncSection.current=update
+    function scroll(){
+      if(settling.current!==null) {
+        settleAfter(180)
+        return
+      }
+      if(!frame) frame=requestAnimationFrame(update)
+    }
+    function interrupt(){
+      if(settling.current!==null) {
+        window.clearTimeout(settling.current)
+        settling.current=null
+        scroll()
+      }
+    }
+    window.addEventListener('wheel',interrupt,{passive:true})
+    window.addEventListener('touchmove',interrupt,{passive:true})
+    window.addEventListener('keydown',interrupt)
+    function resize(){ if(innerWidth>960) setOpen(false); scroll() }
+    update()
+    window.addEventListener('scroll',scroll,{passive:true})
+    window.addEventListener('resize',resize)
+    return ()=>{
+      cancelAnimationFrame(frame)
+      if(settling.current!==null) window.clearTimeout(settling.current)
+      settling.current=null
+      window.removeEventListener('wheel',interrupt)
+      window.removeEventListener('touchmove',interrupt)
+      window.removeEventListener('keydown',interrupt)
+      window.removeEventListener('scroll',scroll)
+      window.removeEventListener('resize',resize)
+    }
+  },[])
 
   return (
-    <m.header
-      className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}
-      initial={reduced ? false : { y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-    >
-      <div className={styles.nav} ref={bar}>
-        {route && <svg key={target + route} className={styles.trace} aria-hidden="true">
-          <path d={route} className={styles.wire}/>
-          <path d={route} className={styles.packet} pathLength="100"/>
-          <path d={route} className={styles.core} pathLength="100"/>
-        </svg>}
-        {/* Brand */}
-        <a href="#home" className={styles.brand}>
-          <div className={styles.brandAvatar}>
-            <Image src="/profile.jpg" alt="Arunod Manohara" width={34} height={34} />
-          </div>
-          <span className={styles.brandText}>
-            <span className={styles.brandName}>Arunod</span>
-            <span className={styles.brandTag}>@root</span>
-          </span>
+    <header className={styles.header} onKeyDown={e=>{if(open && e.key==='Escape'){setOpen(false);burger.current?.focus()}}}>
+      <div className={styles.nav}>
+        <a href="#home" className={styles.brand} onClick={e=>navigate(e,0)}>
+          <span className={styles.avatar}><Image src="/profile.jpg" alt="" width={38} height={38} /></span>
+          <span>Arunod<small>@root</small></span>
         </a>
-
-        <span className={styles.current} key={target} aria-hidden="true">/{target}</span>
-        {/* Desktop nav */}
-        <nav id="primary-menu" className={styles.menu} aria-label="Primary navigation" onMouseLeave={()=>setPreview('')} onBlur={()=>setPreview('')}>
-          {links.map(l => (
-            <a
-              key={l.href}
-              href={l.href}
-              onMouseEnter={()=>setPreview(l.href.slice(1))}
-              onFocus={()=>setPreview(l.href.slice(1))}
-              onClick={()=>setPreview('')}
-              className={`${styles.link} ${active === l.href.slice(1) ? styles.active : ''}`}
-              aria-current={active === l.href.slice(1) ? 'page' : undefined}
-            >
-              {target === l.href.slice(1) && <svg aria-hidden="true" className={styles.frame}>
-                <rect width="100%" height="100%" rx="7" pathLength="100"/>
-              </svg>}
+        <nav className={styles.menu} id="primary-menu" aria-label="Primary navigation"
+          onPointerLeave={()=>setHover(null)} onBlur={()=>setHover(null)}>
+          <m.span className={styles.light} aria-hidden="true" initial={false}
+            animate={{x:selected*100+'%'}} transition={reduced?{duration:0}:{type:'tween',duration:.46,ease:[.22,1,.36,1]}} />
+          {links.map((l,i)=>(
+            <a key={l.href} href={l.href} aria-current={i===current?'page':undefined}
+              className={styles.link} data-selected={selected===i}
+              onPointerEnter={e=>{if(e.pointerType==='mouse' && settling.current===null)setHover(i)}}
+              onFocus={e=>{if(e.currentTarget.matches(':focus-visible')) setHover(i)}} onClick={e=>navigate(e,i)}>
+              <m.span initial={false} animate={{scale:reduced?1:hover===i?1.38:Math.abs((hover??-10)-i)===1?1.12:1,y:reduced?0:hover===i?-4:0}}
+                transition={{type:'spring',stiffness:420,damping:19}}><Icon index={i}/></m.span>
               {l.label}
             </a>
           ))}
         </nav>
-
-        {/* Mobile hamburger */}
-        <button
-          className={`${styles.burger} ${open ? styles.burgerOpen : ''}`}
-          onClick={() => setOpen(o => !o)}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label="Toggle navigation"
-          type="button"
-        >
-          <span /><span /><span />
+        <a className={styles.next} href={links[next].href} onClick={e=>navigate(e,next)} aria-label={'Go to '+links[next].label}>
+          <span key={current}>0{current+1}<small> / 07</small></span>
+          <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" fill="none" stroke="currentColor">
+            <circle cx="20" cy="20" r="17" opacity=".18"/>
+            <circle className={styles.progress} cx="20" cy="20" r="17" strokeWidth="2" transform="rotate(-90 20 20)" pathLength="7" strokeDasharray="7" strokeDashoffset={6-current}/>
+            <path d={next===0?'M20 27V13m-6 6 6-6 6 6':'M20 13v14m-6-6 6 6 6-6'} strokeWidth="2" strokeLinecap="round"/>
+          </svg>
+        </a>
+        <button ref={burger} type="button" className={styles.burger} aria-controls="mobile-menu" aria-expanded={open} aria-label="Toggle navigation" onClick={()=>setOpen(!open)}>
+          <span key={current}>{links[current].label}</span><i aria-hidden="true"/>
         </button>
       </div>
-
       {/* Mobile menu */}
       <AnimatePresence>
         {open && (
@@ -146,19 +154,19 @@ export default function Navbar() {
                 key={l.href}
                 href={l.href}
                 className={styles.mobileLink}
-                aria-current={active===l.href.slice(1)?'page':undefined}
+                aria-current={current===i?'page':undefined}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: reduced ? 0 : i * 0.05, duration: reduced ? 0 : .25 }}
-                onClick={() => setOpen(false)}
+                onClick={e=>navigate(e,i)}
               >
-                <span className={styles.mobileIdx}>{String(i + 1).padStart(2,'0')}.</span>
+                <Icon index={i}/>
                 {l.label}
               </m.a>
             ))}
           </m.nav>
         )}
       </AnimatePresence>
-    </m.header>
+    </header>
   )
 }
