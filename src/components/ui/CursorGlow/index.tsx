@@ -114,39 +114,24 @@ export default function CursorGlow() {
       setTimeout(() => ring.classList.remove(styles.ringClick), 320)
     }
 
-    /* ── Attach hover listeners to interactive elements ── */
-    const attachInteractive = () => {
-      document.querySelectorAll('a, button, [role="button"], .btn, input, label, select').forEach(el => {
-        // Use a safe cast or property assignment in TS
-        if ((el as any)._hasCustomCursor) return
-        ;(el as any)._hasCustomCursor = true
-        el.addEventListener('mouseenter', () => setHover(true))
-        el.addEventListener('mouseleave', () => setHover(false))
-      })
+    // Delegate hover so lazy-loaded controls work without observing DOM changes.
+    const onOver = (event: PointerEvent) => {
+      const target = event.target
+      setHover(target instanceof Element && !!target.closest('a, button, [role="button"], input, label, select'))
     }
 
+    window.addEventListener('pointerover', onOver)
     window.addEventListener('pointermove', onMove as EventListener, { passive: true })
     window.addEventListener('click', onClick as EventListener)
-    attachInteractive()
-
-    // Watch for dynamically-added elements — debounced to avoid thrashing during load
-    let moTimer: ReturnType<typeof setTimeout> | null = null
-    const mo = new MutationObserver(() => {
-      if (moTimer) clearTimeout(moTimer)
-      moTimer = setTimeout(attachInteractive, 120)
-    })
-    mo.observe(document.body, { childList: true, subtree: true })
-
     raf = requestAnimationFrame(frame)
 
     return () => {
       if (raf) cancelAnimationFrame(raf)
       if (moveTimer) clearTimeout(moveTimer)
-      if (moTimer) clearTimeout(moTimer)
       document.documentElement.classList.remove('no-cursor')
       window.removeEventListener('pointermove', onMove as EventListener)
       window.removeEventListener('click', onClick as EventListener)
-      mo.disconnect()
+      window.removeEventListener('pointerover', onOver)
     }
   }, [])
 

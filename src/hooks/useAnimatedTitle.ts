@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 
 /**
  * Animated browser-tab title — cycles through phrases with a typewriter effect.
@@ -20,7 +20,6 @@ const PAUSE_AFTER  = 2200 // ms to hold the full phrase
 const PAUSE_BEFORE = 400  // ms pause before typing next phrase
 
 export function useAnimatedTitle() {
-  const rafId = useRef<number>(0)
 
   useEffect(() => {
     let phraseIdx = 0
@@ -78,7 +77,6 @@ export function useAnimatedTitle() {
 
     return () => {
       clearTimeout(timer)
-      cancelAnimationFrame(rafId.current)
       document.removeEventListener('visibilitychange', onVisibility)
       document.title = BASE // restore clean title on unmount
     }
