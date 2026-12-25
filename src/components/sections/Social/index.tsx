@@ -1,6 +1,6 @@
 "use client";
-import type { CSSProperties, PointerEvent } from 'react'
-import { m, useReducedMotion } from 'framer-motion'
+import { useState, type CSSProperties } from 'react'
+import Image from 'next/image'
 import styles from './Social.module.css'
 
 const socials = [
@@ -66,62 +66,50 @@ const socials = [
   },
 ]
 
-function spotlight(event: PointerEvent<HTMLAnchorElement>) {
-  if (event.pointerType !== 'mouse') return
-  const link = event.currentTarget
-  const bounds = link.getBoundingClientRect()
-  link.style.setProperty('--x', (event.clientX - bounds.left) + 'px')
-  link.style.setProperty('--y', (event.clientY - bounds.top) + 'px')
-}
-
 export default function Social() {
-  const reduce = useReducedMotion()
-  return (
-    <section id="social">
-      <div className="container">
-        <m.div
-          initial={reduce ? false : { opacity:0, y:20 }}
-          whileInView={{ opacity:1, y:0 }}
-          viewport={{ once:true }}
-          transition={{ duration:0.6 }}
-          style={{ marginBottom:'2.5rem' }}
-        >
-          <span className="section-label">04. Social</span>
-          <h2 className="section-heading">Connect &amp; <span className="hl">Social Links</span></h2>
-          <p className="section-subtitle" aria-hidden="true">🛰️ Telemetry Vectors</p>
-          <p className="muted">Establish contact across all channels.</p>
-        </m.div>
+  const [paused, setPaused] = useState(false)
+  const [active, setActive] = useState<number | null>(null)
+  const selected = active === null ? null : socials[active]
 
-        <div className={styles.grid}>
-          {socials.map((s, i) => (
-            <m.a
-              key={s.id}
-              href={s.href}
-              target="_blank"
-              rel="noreferrer noopener me"
-              aria-label={s.name}
-              className={`${styles.card} glass-card`}
-              style={{ '--social-color': s.color, '--phase': (i * 0.32) + 's' } as CSSProperties}
-              onPointerMove={reduce ? undefined : spotlight}
-              initial={reduce ? false : { opacity:0, x:i < 3 ? -32 : 32, y:12, scale:0.97 }}
-              whileInView={{ opacity:1, x:0, y:0, scale:1 }}
-              viewport={{ once:true }}
-              transition={{ delay: reduce ? 0 : i * 0.09, duration:reduce ? 0 : 0.65, ease:[0.16,1,0.3,1] }}
-              whileHover={reduce ? undefined : { y: -4, transition: { duration: 0.2 } }}
-              whileTap={reduce ? undefined : { scale: 0.98 }}
-            >
-              <span aria-hidden="true" className={styles.signal} />
-              <div className={styles.cardGlow} />
-              <div className={styles.iconBox}>
-                {s.icon}
+  return (
+    <section id="social" aria-labelledby="social-title">
+      <div className={`container ${styles.layout}`}>
+        <div className={styles.copy}>
+          <span className="section-label">04. Social</span>
+          <h2 id="social-title" className="section-heading">Connect &amp;<br /><span className="hl">Social Links</span></h2>
+          <p className={styles.detail}>
+            {selected ? <><strong>{selected.name}</strong> {selected.handle}</> : 'Pick a platform to open my profile.'}
+          </p>
+          <button className={styles.control} type="button" onClick={() => setPaused(!paused)}>
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+              <path d={paused ? 'M3 2L14 8L3 14Z' : 'M3 2H6V14H3ZM10 2H13V14H10Z'} />
+            </svg>
+            {paused ? 'Resume orbit' : 'Pause orbit'}
+          </button>
+        </div>
+        <div className={styles.scene} data-paused={paused}>
+          <div className={styles.halo} aria-hidden="true" />
+          <div className={styles.core}>
+            <Image src="/profile.jpg" alt="Arunod Manohara" width={180} height={180} />
+          </div>
+          <div className={styles.wheel}>
+            {socials.map((s,i) => (
+              <div key={s.id} className={styles.spoke} style={{ '--angle': i * 60 + 'deg', '--brand': s.color } as CSSProperties}>
+                <div className={styles.mount}>
+                  <div className={styles.upright}>
+                    <a href={s.href} target="_blank" rel="noreferrer noopener me"
+                      aria-label={s.name + ' ' + s.handle}
+                      className={styles.link}
+                      onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)}
+                      onFocus={() => setActive(i)} onBlur={() => setActive(null)}>
+                      <span className={styles.icon}>{s.icon}</span>
+                      <span className={styles.name}>{s.name}</span>
+                    </a>
+                  </div>
+                </div>
               </div>
-              <div className={styles.text}>
-                <strong className={styles.sName}>{s.name}</strong>
-                <span className={styles.sHandle}>{s.handle}</span>
-              </div>
-              <div className={styles.arrow}>↗</div>
-            </m.a>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>
