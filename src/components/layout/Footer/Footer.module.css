@@ -1,89 +1,40 @@
 .footer {
-  border-top: 1px solid var(--border);
-  background: var(--glass-heavy);
-  backdrop-filter: blur(12px);
-  position: relative;
-  z-index: 1;
+  position:relative; isolation:isolate; overflow:hidden; color:#b0d1c7;
+  background:radial-gradient(ellipse at 50% 65%,#00554247,transparent 67%),linear-gradient(transparent,#000c0a 90%);
+  font:.86rem/1.6 var(--font-mono);
 }
-
-.inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-top: 2rem;
-  padding-bottom: 4rem; /* space for the floating nav on small screens */
-  gap: 1.5rem;
-  text-align: center;
+.waves { position:absolute; pointer-events:none; z-index:-1; width:105%; left:-2.5%; top:1rem; height:clamp(180px,19vw,300px); opacity:.4; }
+.waves path { transform-origin:center; }
+.identity { padding:2.6rem 0 3.7rem; text-align:center; }
+.signature { display:block; width:min(420px,78vw); margin:0 auto 1.25rem; transform:rotate(-4deg); filter:drop-shadow(0 0 12px #00ffa338); }
+.signature path { stroke-dasharray:1; }
+.signature path:last-child { stroke-width:4; }
+.footer[data-visible=true] .signature path { animation:write .48s linear both; }
+.footer[data-visible=true] .signature path:nth-child(2) { animation-duration:.19s; animation-delay:.48s; }
+.footer[data-visible=true] .signature path:nth-child(3) { animation-duration:1.25s; animation-delay:.67s; }
+.footer[data-visible=true] .signature path:last-child { animation-duration:.44s; animation-delay:1.92s; }
+.footer[data-visible=true] .waves path { animation:swell 3.8s ease-in-out alternate infinite; }
+.waves path:nth-child(3n) { animation-delay:-1.3s !important; }
+.waves path:nth-child(3n+1) { animation-delay:-2.5s !important; }
+.identity strong { color:#61ffd1; letter-spacing:.08em; }
+.row,.row nav,.top { display:flex; align-items:center; gap:1.6rem; }
+.row { justify-content:space-between; padding:1.4rem 0 2rem; border-top:1px solid #6affd539; font-size:.8rem; }
+.row a { color:#defcf3; text-decoration:none; padding:.7rem 0; }
+.row a:hover,.row a:focus-visible { color:#60ffbf; }
+.row a:focus-visible { outline:2px solid #60ffbf; outline-offset:4px; }
+.top { gap:.8rem; }
+.top span { display:grid; place-items:center; width:42px; height:42px; font-size:1.4rem; border-radius:50%; background:#42ffc1; color:#001911; transition:transform .3s; }
+.top:hover span { transform:translateY(-5px); }
+@keyframes write { from {stroke-dashoffset:1} to {stroke-dashoffset:0} }
+@keyframes swell { from { transform:translateY(-6%) scaleY(.85) } to {transform:translateY(4%) scaleY(1.08)} }
+@media(max-width:800px){
+  .row { flex-direction:column; gap:.3rem; }
+  .row > span { order:3; }
+  .row nav { gap:1rem; }
+  .identity { padding:2rem 0; font-size:.75rem; }
+  .waves { opacity:.22; }
 }
-
-.brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.founderText {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  text-align: center;
-}
-
-.founderText strong {
-  color: var(--primary);
-  font-weight: 700;
-  text-shadow: 0 0 8px rgba(0, 255, 159, 0.4);
-}
-
-.brandName {
-  font-family: var(--font-heading);
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.brandTag {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: var(--primary);
-  opacity: 0.7;
-}
-
-.copy {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-dim);
-  text-align: center;
-}
-
-.green  { color: var(--primary); }
-.accent { color: var(--accent); }
-
-.links {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.links a {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  text-decoration: none;
-  transition: color 0.2s;
-  padding: 0.5rem 0.75rem;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--radius-sm);
-}
-
-.links a:hover { color: var(--primary); background: rgba(0,255,159,0.06); }
-
-@media (max-width: 600px) {
-  .inner { flex-direction: column; text-align: center; gap: 1rem; }
-  .copy { font-size: 0.7rem; padding: 0 0.5rem; }
-  .founderText { font-size: 0.78rem; }
+@media(prefers-reduced-motion:reduce){
+  .footer[data-visible=true] .signature path,.footer[data-visible=true] .waves path { animation:none; }
+  .top span { transition:none; }
 }
