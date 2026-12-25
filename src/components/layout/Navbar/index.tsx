@@ -8,6 +8,7 @@ const links = [
   { href: '#home',     label: 'Home' },
   { href: '#about',    label: 'About' },
   { href: '#stack',    label: 'Stack' },
+  { href: '#projects', label: 'Projects' },
   { href: '#playlist', label: 'Playlist' },
   { href: '#social',   label: 'Social' },
   { href: '#contact',  label: 'Contact' },

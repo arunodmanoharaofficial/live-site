@@ -16,6 +16,7 @@ import FloatingEmojis from '../components/ui/FloatingEmojis'
 // Below-fold sections — lazy loaded for faster initial paint
 const About        = dynamic(() => import('../components/sections/About'), { ssr: true })
 const TechStack    = dynamic(() => import('../components/sections/TechStack'), { ssr: true })
+const Projects     = dynamic(() => import('../components/sections/Projects'), { ssr: true })
 const Playlist     = dynamic(() => import('../components/sections/Playlist'), { ssr: true })
 const Social       = dynamic(() => import('../components/sections/Social'), { ssr: true })
 const Contact      = dynamic(() => import('../components/sections/Contact'), { ssr: true })
@@ -42,6 +43,7 @@ export default function Home() {
         <Suspense fallback={null}>
           <About />
           <TechStack />
+          <Projects />
           <Playlist />
           <Social />
           <Contact />

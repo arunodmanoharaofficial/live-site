@@ -12,7 +12,7 @@ export default function Playlist() {
           viewport={{ once: true }}
           transition={{ duration: 0.7, ease: [0.16,1,0.3,1] }}
         >
-          <span className="section-label">03. Playlist</span>
+          <span className="section-label">04. Playlist</span>
           <h2 className="section-heading">
             <span className="animatedEmoji" aria-label="headphones">🎧</span> My <span className="hl">Playlist</span>
           </h2>

@@ -75,7 +75,7 @@ export default function Social() {
     <section id="social" aria-labelledby="social-title">
       <div className={`container ${styles.layout}`}>
         <div className={styles.copy}>
-          <span className="section-label">04. Social</span>
+          <span className="section-label">05. Social</span>
           <h2 id="social-title" className="section-heading">Connect &amp;<br /><span className="hl">Social Links</span></h2>
           <p className={styles.detail}>
             {selected ? <><strong>{selected.name}</strong> {selected.handle}</> : 'Pick a platform to open my profile.'}
