@@ -3,7 +3,6 @@ const nextConfig = {
   output: 'export',
   reactStrictMode: true,
   poweredByHeader: false,
-  compress: true,
   images: {
     unoptimized: true,
   },
