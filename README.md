@@ -8,13 +8,14 @@ A terminal-inspired personal portfolio built with **Next.js, React, and TypeScri
 
 ![Public website desktop preview, captured 17 October 2026](https://raw.githubusercontent.com/arunodmanoharaofficial/arunodmanoharaofficial/main/assets/previews/portfolio-20261017.jpg)
 
-This is an actual capture of the public website on 17 October 2026. The deployed hero still shows a project card; the latest source replaces that card with a Cobe globe. The image documents the deployed site, not a verified deployment of the latest commit.
+This historical screenshot shows the project card in the hero. The current portfolio also includes TrackerOS and an interactive social section.
 
 ## What is included
 
-- Home, About, Tech Stack, Playlist, Social, and Contact sections.
+- Home, About, Tech Stack, Projects, Playlist, Social, and Contact sections.
 - A terminal-inspired interface with motion and visual effects.
-- A globe component in the current source.
+- A simulated TrackerOS bus route with pause and resume controls.
+- Two scrolling skill rows, orbiting social links and a navigation pulse.
 - CSS Modules for component styles.
 - Static export configuration for static hosting.
 
@@ -26,7 +27,6 @@ This is an actual capture of the public website on 17 October 2026. The deployed
 | Language | TypeScript |
 | Styling | CSS Modules and global CSS |
 | Animation | Framer Motion |
-| Globe | Cobe |
 
 ## Run locally
 
@@ -59,20 +59,16 @@ The existing `npm start` script invokes `next start`; use a static file server f
 | `src/app/layout.tsx` | Root layout |
 | `src/app/globals.css` | Global styling |
 | `src/components/sections/` | Main content sections |
-| `src/components/ui/` | Globe, terminal, and visual effects |
+| `src/components/ui/` | Cursor, scroll progress and background effects |
 | `src/components/layout/` | Navigation and footer |
 | `public/` | Static images, icons, and metadata files |
 
 ## Project work
 
-This repository records the migration from Vite to Next.js, static export setup, font and scroll performance work, and the addition of an interactive globe.
+This repository records the migration from Vite to Next.js, static export setup, font and scroll performance work, and the V3 portfolio updates. The earlier globe experiment is preserved on [archive/globe-5344928](https://github.com/arunodmanoharaofficial/live-site/tree/archive/globe-5344928).
 
 A practical design decision is to keep reusable visual components separate from content sections. Static export supports hosting the generated portfolio without a persistent Next.js application server.
 
 ## Customization
 
 Edit content in `src/components/sections/`, shared navigation in `src/components/layout/`, and public assets in `public/`. Review personal text, social links, and contact details before reusing the project.
-
-## Validation note
-
-This documentation update was checked against repository files and the public desktop page. A clean install/build, mobile layout, and production deployment of the latest source were not verified as part of this documentation change.
