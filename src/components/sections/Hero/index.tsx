@@ -127,6 +127,7 @@ export default function Hero(){
     <div className={s.picker} role="group" aria-label="Choose hero concept">
       {names.map((name,i)=><button key={name} type="button" aria-pressed={i===mode} onClick={()=>{
         setMode(i)
+        window.scrollTo({top:0,behavior:"instant"})
         const url=new URL(location.href)
         url.searchParams.set('hero',name)
         history.replaceState(history.state,'',url)
