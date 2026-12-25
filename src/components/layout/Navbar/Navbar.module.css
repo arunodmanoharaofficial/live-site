@@ -44,3 +44,8 @@
 @media(prefers-reduced-motion:reduce) {
   .header *, .avatar::before { animation:none; transition:none; }
 }
+
+.light { will-change:transform; }
+@media (prefers-reduced-motion:reduce) {
+  :global(html):has(.header) { scroll-behavior:auto; }
+}
