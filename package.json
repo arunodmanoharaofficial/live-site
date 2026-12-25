@@ -10,7 +10,6 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "cobe": "^2.0.1",
     "framer-motion": "^12.40.0",
     "next": "^16.2.9",
     "react": "^19.2.6",

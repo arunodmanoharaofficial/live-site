@@ -1,99 +1,136 @@
-.grid {
+.layout {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1rem;
-}
-
-.card {
-  display: flex;
+  grid-template-columns: 2fr 3fr;
   align-items: center;
-  gap: 1rem;
-  padding: 1.1rem 1.25rem;
-  text-decoration: none;
+  gap: 2rem;
+}
+.detail {
+  font: .9rem/1.6 var(--font-mono);
+  min-height: 3.2em;
+  color: #afcfc5;
+  overflow-wrap: anywhere;
+}
+.detail strong { color: #28ffbc; }
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .75rem 1.1rem;
+  font: .8rem var(--font-mono);
+  background: #04231acc;
+  border: 1px solid #18ecac66;
+  border-radius: 2rem;
+  color: #73ffcf;
   cursor: pointer;
+}
+.control svg { width: 14px; }
+.control:hover { background: #06503b; }
+.control:focus-visible, .link:focus-visible { outline: 2px solid #84ffde; outline-offset: 4px; }
+.scene {
+  --period: 45s;
+  width: min(100%, 550px);
+  aspect-ratio: 1;
+  justify-self: center;
+  display: grid;
+  place-items: center;
   position: relative;
-  overflow: hidden;
+  container-type: inline-size;
+  background: radial-gradient(circle, #00ffc321, #003b3240 40%, transparent 70%);
 }
-
-.cardGlow {
+.halo, .wheel, .core, .spoke, .mount, .upright, .link { position: absolute; }
+.halo {
+  inset: 13%;
+  border-radius: 50%;
+  border: 1px solid #25ffbe75;
+  box-shadow: 0 0 28px #00ffbf12, inset 0 0 28px #00ffbf12;
+}
+.halo::before, .halo::after, .core::before {
+  content: '';
   position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at top left, color-mix(in srgb, var(--social-color) 8%, transparent) 0%, transparent 60%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
+  border-radius: 50%;
 }
-
-.card:hover .cardGlow { opacity: 1; }
-.card:hover { border-color: color-mix(in srgb, var(--social-color) 35%, transparent); }
-
-.iconBox {
-  width: 46px;
-  height: 46px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--social-color) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--social-color) 20%, transparent);
-  display: flex;
+.halo::before { inset: -5%; border: 1px dashed #42ffd436; }
+.halo::after { inset: 13%; border: 1px solid #3be8ff30; }
+.core {
+  width: 27%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #18ffbf;
+  padding: 1cqw;
+  background: #01120f;
+  box-shadow: 0 0 40px #00ffae45;
+}
+.core img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.core::before {
+  inset: -12%;
+  background: conic-gradient(transparent 5%, #10edff 29%, transparent 29.5% 55%, #00ffae 79%, transparent 79.5%);
+  mask: radial-gradient(closest-side, transparent 96%, black 97%);
+  animation: spin 9s linear infinite reverse;
+}
+.wheel { inset: 13%; animation: spin var(--period) linear infinite; pointer-events: none; }
+.spoke { inset: 0; transform: rotate(var(--angle)); }
+.spoke::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 30%;
+  width: 1px;
+  background: linear-gradient(var(--brand), #0dffc039, transparent);
+}
+.mount { top: 0; left: 50%; transform: rotate(calc(-1 * var(--angle))); }
+.upright { animation: spin var(--period) linear infinite reverse; }
+.link {
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: var(--social-color);
-  transition: box-shadow 0.3s ease;
+  pointer-events: auto;
+  text-decoration: none;
+  border-radius: 50%;
 }
-
-.iconBox svg {
-  width: 22px;
-  height: 22px;
+.icon {
+  display: grid;
+  place-items: center;
+  width: 14cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: color-mix(in srgb, var(--brand) 84%, white);
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--brand) 26%, #051410), #030e0b 85%);
+  border: 1px solid color-mix(in srgb, var(--brand) 57%, #083c30);
+  box-shadow: 0 5px 16px #0009, inset 0 1px 2px #ffffff21;
+  transition: transform .3s, box-shadow .3s;
 }
-
-.card:hover .iconBox {
-  box-shadow: 0 0 20px color-mix(in srgb, var(--social-color) 35%, transparent);
-}
-
-.text {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.sName {
-  font-family: var(--font-mono);
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.sHandle {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-muted);
+.icon svg { width: 46%; height: auto; }
+.name {
+  position: absolute;
+  top: 103%;
+  font: 600 clamp(10px, 2.65cqw, 14px)/1.35 var(--font-mono);
+  color: #e4fff5;
+  background: #03130ff2;
+  padding: .12em .45em;
+  border-radius: 1em;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-
-.arrow {
-  color: var(--text-dim);
-  font-size: 1rem;
-  transition: color 0.2s, transform 0.2s;
-  flex-shrink: 0;
+.link:is(:hover,:focus-visible) .icon {
+  transform: scale(1.12);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--brand) 55%, transparent);
 }
-
-.card:hover .arrow {
-  color: var(--social-color);
-  transform: translateX(4px);
+.scene:is([data-paused="true"],:focus-within) :is(.wheel,.upright) { animation-play-state: paused; }
+.scene:is([data-paused="true"],:focus-within) .core::before { animation-play-state: paused; }
+@media (hover:hover) {
+  .scene:hover :is(.wheel,.upright), .scene:hover .core::before { animation-play-state: paused; }
 }
-
-@media (max-width: 600px) {
-  .grid { grid-template-columns: 1fr; }
-  .card { padding: 0.9rem 1rem; min-height: 44px; }
-  .iconBox { width: 40px; height: 40px; }
-  .iconBox svg { width: 20px; height: 20px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; gap: 1rem; }
+  .copy { text-align: center; }
+  .copy br { display: none; }
+  .copy br + span { margin-left: .2em; }
+  .scene { width: min(100%,450px); margin-bottom: 1.4rem; }
 }
-
-@media (max-width: 380px) {
-  .card { padding: 0.75rem 0.8rem; gap: 0.75rem; }
-  .sName { font-size: 0.82rem; }
-  .sHandle { font-size: 0.68rem; }
+@media (prefers-reduced-motion: reduce) {
+  .wheel, .upright, .core::before { animation: none; }
+  .icon { transition: none; }
+  .control { display: none; }
 }

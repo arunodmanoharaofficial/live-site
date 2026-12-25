@@ -26,7 +26,7 @@ export default function Contact() {
 
           <div className={styles.body}>
             <div className={styles.left}>
-              <span className="section-label">05. Contact</span>
+              <span className="section-label">06. Contact</span>
               <h2 className="section-heading">
                 Get in <span className="hl">Touch</span>
               </h2>
