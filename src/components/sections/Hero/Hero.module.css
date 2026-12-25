@@ -1,4 +1,4 @@
-section.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;padding:106px 0 80px;min-height:100svh;overflow:hidden;--accent:#45ffbd;background:linear-gradient(110deg,#00100b99,transparent)}
+section.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;padding:106px 0 42px;min-height:100svh;overflow:hidden;--accent:#45ffbd;background:linear-gradient(110deg,#00100b99,transparent)}
 .stage{width:min(1136px,91%);margin:auto;display:grid;grid-template-columns:52% 48%;align-items:center}
 .copy{position:relative;z-index:1}
 .kicker{font:600 .79rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);display:flex;gap:.8rem;align-items:center;margin-bottom:1.2rem}
@@ -11,22 +11,11 @@ section.hero{position:relative;isolation:isolate;display:flex;flex-direction:col
 .links a{font:600 .95rem var(--font-body);color:#eefff8;text-decoration:none;padding:.9rem 0;transition:transform .24s}
 .links a:first-child{background:var(--accent);border-radius:99px;color:#01231b;padding:1rem 1.45rem}
 .links a:hover{transform:translateY(-3px);text-decoration:underline}
-.canvas{width:110%;margin-left:-5%;height:min(64svh,555px);display:block;pointer-events:none;animation:appear 1s both;background:radial-gradient(ellipse closest-side,#00eeba14,transparent)}
-.picker{position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:4px;border:1px solid #50c8a65e;border-radius:3rem;background:#011a14e8;white-space:nowrap;z-index:2}
-.picker button{border:none;border-radius:2rem;font:500 .8rem var(--font-mono);background:transparent;color:#a6d2c5;cursor:pointer;min-height:42px;padding:0 1rem}
-.picker button:hover{color:white}
-.picker button[aria-pressed=true]{color:#062118;background:#83ffcd}
-.hero[data-mode="1"] .stage{display:block;text-align:center}
-.hero[data-mode="1"] .copy{padding-bottom:5svh}
-.hero[data-mode="1"] .copy h1{font:500 clamp(3.5rem,8.6vw,8.5rem)/1.06 var(--font-body);letter-spacing:-.08em}
-.hero[data-mode="1"] .copy h1 span{display:inline;color:#d5fff4}
-.hero[data-mode="1"] :is(.links,.kicker){justify-content:center}
-.hero[data-mode="1"] .canvas{position:absolute;bottom:-1rem;left:0;margin:0;width:100%;height:42%;mask-image:linear-gradient(transparent,#000 40%,#000)}
-.hero[data-mode="2"]{--accent:#b7ff4d}
-.hero[data-mode="2"] .stage{grid-template-columns:41% 59%}
-.hero[data-mode="2"] .copy{grid-column:2;grid-row:1;padding-left:7%}
-.hero[data-mode="2"] h1{text-transform:uppercase;font-size:clamp(3.5rem,6.3vw,5.8rem);font-weight:900}
-.hero[data-mode="2"] h1 span{background:none;color:var(--accent)}
+.hero{--accent:#b7ff4d}
+.hero .stage{grid-template-columns:41% 59%}
+.hero .copy{grid-column:2;grid-row:1;padding-left:7%}
+.hero h1{text-transform:uppercase;font-size:clamp(3.5rem,6.3vw,5.8rem);font-weight:900}
+.hero h1 span{background:none;color:var(--accent)}
 .poster{grid-column:1;grid-row:1;width:min(80%,43svh,370px);aspect-ratio:.85;position:relative;margin:auto;animation:fan .9s both}
 .poster::before,.poster::after,.print{content:'';position:absolute;inset:0;background:#03d6ae;transform:rotate(-10deg);transition:transform .55s;border-radius:10px}
 .poster::after{transform:rotate(9deg);background:#176557;z-index:-1}
@@ -42,19 +31,16 @@ section.hero{position:relative;isolation:isolate;display:flex;flex-direction:col
 @keyframes appear{from{opacity:0;transform:scale(.85)}}
 @media(max-width:800px){
   section.hero{padding:96px 0 86px}
-  .hero .stage,.hero[data-mode="2"] .stage{display:flex;flex-direction:column-reverse;gap:1.2rem;text-align:center}
-  .hero[data-mode="2"] .copy{padding:0}
-  .canvas{height:clamp(190px,31svh,310px);margin:0}
-  .hero .copy h1,.hero[data-mode="2"] h1{font-size:clamp(2.6rem,13vw,4.3rem)}
-  .hero[data-mode="1"] .copy h1{font-size:15vw}
-  .hero[data-mode="2"] h1{font-size:min(11vw,4rem)}
+  .hero .stage{display:flex;flex-direction:column-reverse;gap:1.2rem;text-align:center}
+  .hero .copy{padding:0}
+  .hero .copy h1,.hero h1{font-size:clamp(2.6rem,13vw,4.3rem)}
+  .hero h1{font-size:min(11vw,4rem)}
   .kicker,.links{justify-content:center}
   .kicker{font-size:.68rem;margin-bottom:.75rem}
   .role{font-size:.88rem;margin:1rem 0}
   .links{gap:.85rem}
   .links a{font-size:.82rem}
   .links a:first-child{padding:.86rem 1rem}
-  .picker button{font-size:.7rem;padding:0 .6rem}
   .poster{width:min(43vw,24svh);margin:1rem auto}
   .print div{font-size:.55rem}.print b{font-size:1rem}
 }
