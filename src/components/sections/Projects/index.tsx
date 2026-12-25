@@ -16,7 +16,7 @@ export default function Projects() {
           <h3 className={styles.sub}>GPS tracking for highway buses</h3>
           <p className={styles.body}>I’m building TrackerOS so dispatchers can see where each bus is and how fast it’s moving. An ESP32-C3 reads GPS data and sends updates over the bus’s Wi-Fi to a shared fleet map.</p>
           <ul className={styles.tags}>
-            {['ESP32-C3', 'NEO-M8N', 'C++', 'Cloudflare Workers'].map(t => <li key={t}>{t}</li>)}
+            {['ESP32-C3-MINI-1-NX4', 'SAM-M10Q', 'C++', 'Cloudflare Workers'].map(t => <li key={t}>{t}</li>)}
           </ul>
           <p className={styles.status}>Firmware coming to GitHub</p>
           <a href="#hardware" style={{display:'inline-block',color:'#86ffe0',marginTop:'1rem'}}>Explore hardware ↓</a>
