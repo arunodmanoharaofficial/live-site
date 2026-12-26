@@ -1,13 +1,34 @@
+import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import s from './Hero.module.css'
+
+const role = 'Web Developer & Cybersecurity Student'
+
+// Reserve every glyph's space before the first frame, including on wrapped lines.
+function Role() {
+  return (
+    <p className={s.role}>
+      <span className={s.accessible}>{role}</span>
+      <span aria-hidden="true">
+        {Array.from(role, (letter, i) => (
+          <span
+            key={i}
+            className={letter === '&' ? s.accent : undefined}
+            style={{ '--index': i } as CSSProperties}
+          >{letter}</span>
+        ))}
+      </span>
+    </p>
+  )
+}
 
 export default function Hero(){
   return <section className={s.hero} id="home">
     <div className={s.stage}>
       <div className={s.copy}>
         <p className={s.kicker}>Founder / GODSOFDATA</p>
-        <h1>Arunod{' '}<span>Manohara.</span></h1>
-        <p className={s.role}>Web Developer <span>&amp;</span> Cybersecurity Student</p>
+        <h1><span>Arunod</span>{' '}<span>Manohara.</span></h1>
+        <Role/>
         <div className={s.links}>
           <a href="#projects">View projects ↗</a>
           <a href="#contact">Get in touch</a>
