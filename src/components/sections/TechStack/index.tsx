@@ -1,5 +1,5 @@
 "use client";
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import styles from './TechStack.module.css'
 
 const skills = [
@@ -80,8 +80,76 @@ const skills = [
 
 const rows = [[0,1,2,4],[5,6,7,3]]
 
+const effects = ['Wave', 'Pulse', 'Depth', 'Original'] as const
+type Effect = typeof effects[number]
+
 export default function TechStack() {
   const [still, setStill] = useState(false)
+  const [effect,setEffect] = useState<Effect>('Wave')
+  const viewport = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const sync = () => {
+      const value = new URLSearchParams(location.search).get('stack')
+      setEffect(effects.find(item => item === value) ?? 'Wave')
+    }
+    const frame = requestAnimationFrame(sync)
+    window.addEventListener('popstate',sync)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('popstate',sync)
+    }
+  },[])
+
+  function choose(item: Effect) {
+    const url = new URL(location.href)
+    url.searchParams.set('stack',item)
+    url.hash = 'stack'
+    history.replaceState(history.state,'',url)
+    setEffect(item)
+    setStill(false)
+  }
+
+  // Keep the marquee running independently. Only the Depth treatment needs
+  // each card's location relative to the visible centre of the track.
+  useEffect(() => {
+    if (effect !== 'Depth' || still) return
+    const el = viewport.current!
+    const items = Array.from(el.querySelectorAll<HTMLElement>('li'))
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    let visible = false
+    const draw = () => {
+      const {left,width} = el.getBoundingClientRect()
+      const offsets = items.map(item => {
+        const rect = item.getBoundingClientRect()
+        return Math.max(-1,Math.min(1,(rect.left+rect.width/2-left-width/2)/Math.max(width/2,1)))
+      })
+      offsets.forEach((x,i) => {
+        const face = items[i].firstElementChild as HTMLElement
+        const transform = 'perspective(750px) rotateY('+(-x*38).toFixed(2)+'deg) scale('+(1.03-.18*x*x).toFixed(4)+')'
+        if (face.style.transform !== transform) face.style.transform = transform
+      })
+      frame = requestAnimationFrame(draw)
+    }
+    const reset = () => items.forEach(item => (item.firstElementChild as HTMLElement).style.removeProperty('transform'))
+    const sync = () => {
+      cancelAnimationFrame(frame)
+      if (reduce.matches) reset()
+      else if (visible && !document.hidden) draw()
+    }
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() })
+    observer.observe(el)
+    reduce.addEventListener('change',sync)
+    document.addEventListener('visibilitychange',sync)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      reduce.removeEventListener('change',sync)
+      document.removeEventListener('visibilitychange',sync)
+      reset()
+    }
+  },[effect,still])
   return (
     <section id="stack" className={styles.section} aria-labelledby="skills-heading">
       <div className="container">
@@ -101,21 +169,26 @@ export default function TechStack() {
         <svg width="0" height="0" className={styles.defs} aria-hidden="true">
           <defs>{skills.map((skill,i) => <symbol key={skill.name} id={'skill-'+i} viewBox="0 0 128 128">{skill.icon}</symbol>)}</defs>
         </svg>
-        <div className={styles.window} data-still={still}>
+        <div ref={viewport} className={styles.window} data-still={still} data-effect={effect}>
           {rows.map((row,index) => (
             <div className={styles.track} key={index}>
               {[0,1,2].map(copy => (
                 <ul key={copy} aria-hidden={copy > 0} className={styles.group}>
                   {row.map(id => (
-                    <li className={styles.pill} key={id}>
+                    <li className={styles.item} key={id}>
+                      <div className={styles.pill}>
                       <span className={styles.icon}><svg aria-hidden="true" viewBox="0 0 128 128"><use href={'#skill-'+id}/></svg></span>
                       <span><strong>{skills[id].name}</strong><small>{skills[id].role}</small></span>
+                      </div>
                     </li>
                   ))}
                 </ul>
               ))}
             </div>
           ))}
+        </div>
+        <div className={styles.picker} role="group" aria-label="Stack animation">
+          {effects.map(item => <button type="button" key={item} aria-pressed={effect===item} onClick={()=>choose(item)}>{item}</button>)}
         </div>
       </div>
     </section>
