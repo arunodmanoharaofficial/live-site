@@ -94,9 +94,23 @@ export default function TechStack() {
       setEffect(effects.find(item => item === value) ?? 'Wave')
     }
     const frame = requestAnimationFrame(sync)
+    // Correct direct fragment navigation once fonts and lazy sections settle.
+    let active = location.hash === "#stack"
+    const cancel = () => { active = false }
+    const events = ["wheel","touchstart","pointerdown","keydown"]
+    events.forEach(name => window.addEventListener(name,cancel,{passive:true}))
+    const anchor = window.setTimeout(async () => {
+      await document.fonts.ready
+      if (active && location.hash === "#stack") {
+        viewport.current?.closest("section")?.scrollIntoView({behavior:"instant"})
+      }
+    }, 350)
     window.addEventListener('popstate',sync)
     return () => {
       cancelAnimationFrame(frame)
+      cancel()
+      clearTimeout(anchor)
+      events.forEach(name => window.removeEventListener(name,cancel))
       window.removeEventListener('popstate',sync)
     }
   },[])

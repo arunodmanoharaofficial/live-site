@@ -87,3 +87,4 @@
 @keyframes sweep{0%{transform:translateX(-100%)}25%,100%{transform:translateX(100%)}}
 @keyframes signal{0%,27%,100%{box-shadow:none}10%{box-shadow:0 0 17px var(--light);border-color:var(--light)}}
 @media(prefers-reduced-motion:reduce){.track{padding:0}.picker{display:none}}
+
