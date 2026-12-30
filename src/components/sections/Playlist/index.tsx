@@ -29,10 +29,8 @@ function Pulse(){
 
 export default function Playlist() {
   const [expanded,setExpanded] = useState(false)
-  const [still,setStill] = useState(false)
   const [visible,setVisible] = useState(false)
   const deck = useRef<HTMLDivElement>(null)
-  const paused = still || !visible
   useEffect(()=>{
     const el = deck.current!
     const observer = new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting))
@@ -62,11 +60,8 @@ export default function Playlist() {
   return (
     <section id="playlist" className={styles.section} aria-labelledby="sounds-title">
       <div className={`container ${styles.layout}`}>
-        <div ref={deck} className={styles.deck} data-paused={paused}>
+        <div ref={deck} className={styles.deck} data-paused={!visible}>
           <Pulse/>
-          <button type="button" aria-label={still?'Resume animation':'Pause animation'} className={styles.motion} onClick={()=>setStill(!still)}>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style={{display:'block',margin:'auto'}}><path d={still?'M3 1L15 8 3 15Z':'M3 2h3v12H3zM10 2h3v12h-3z'}/></svg>
-          </button>
         </div>
         <div className={styles.info}>
           <span className="section-label">04. Playlist</span>
