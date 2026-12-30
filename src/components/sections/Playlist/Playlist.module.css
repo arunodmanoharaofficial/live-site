@@ -72,3 +72,25 @@
 }
 @media(max-width:360px){.picker button{padding:0 .57em}.picker .motion{width:28px}}
 @media(prefers-reduced-motion:reduce){.deck *{animation:none!important}.picker .motion{display:none}}
+
+.deck[data-mode=Pulse]::before{inset:16%;background:#1ed76029;box-shadow:0 0 80px #1ed76061}
+.pulse{position:absolute;left:4%;width:92%;overflow:visible}
+.ribbon{transform-box:fill-box;transform-origin:center;animation:orbitPulse 23s linear infinite}
+.ribbon + .ribbon{animation-direction:reverse;animation-duration:32s;opacity:.75}
+.echo{transform-box:fill-box;transform-origin:center;opacity:.32;animation:expandPulse 4.2s ease-out infinite}
+@keyframes orbitPulse{to{transform:rotate(360deg)}}
+@keyframes expandPulse{
+  from{transform:scale(.54);opacity:0}
+  18%{opacity:.75}
+  to{transform:scale(1.1);opacity:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  .echo{r:192px}
+}
+.showcase{grid-template-columns:minmax(0,1fr)}
+.picker{max-width:100%;justify-content:center;flex-wrap:wrap}
+.picker button:not(.motion){padding-inline:.66em}
+@media(max-width:400px),(min-width:801px) and (max-width:980px){
+  .picker button:not(.motion){padding-inline:.38em;font-size:.65rem}
+  .picker .motion{width:29px}
+}
