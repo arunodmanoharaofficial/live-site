@@ -67,7 +67,7 @@ export default function Navbar() {
         const element=document.getElementById(href.slice(1))
         if(element && element.getBoundingClientRect().top<=Math.max(106,innerHeight*.28)) index=i
       })
-      if(scrollY+innerHeight>=document.documentElement.scrollHeight-2) index=links.length-1
+      if(scrollY>0 && scrollY+innerHeight>=document.documentElement.scrollHeight-2) index=links.length-1
       setCurrent(index)
     }
     syncSection.current=update
@@ -113,15 +113,27 @@ export default function Navbar() {
         </a>
         <nav className={styles.menu} id="primary-menu" aria-label="Primary navigation"
           onPointerLeave={()=>setHover(null)} onBlur={()=>setHover(null)}>
-          <m.span className={styles.light} aria-hidden="true" initial={false}
-            animate={{x:selected*100+'%'}} transition={reduced?{duration:0}:{type:'tween',duration:.46,ease:[.22,1,.36,1]}} />
+          <m.div className={styles.light} aria-hidden="true" initial={false}
+            animate={{x:selected*100+'%'}}
+            transition={reduced?{duration:0}:{type:'spring',stiffness:240,damping:30,mass:.86}}>
+            <svg className={styles.tide} viewBox="-50 0 100 82" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="dock-edge">
+                  <stop stopColor="#255047"/><stop offset=".5" stopColor="#4effc2"/><stop offset="1" stopColor="#255047"/>
+                </linearGradient>
+              </defs>
+              <path fill="#051b16" stroke="#255047" d="M-800 18H-48 C-24 18 -32 52 0 52 S24 18 48 18H800V82H-800Z"/>
+              <path d="M-48 18 C-24 18 -32 52 0 52 S24 18 48 18" fill="none" stroke="url(#dock-edge)" />
+              <path className={styles.spark} pathLength="100" d="M-48 18 C-24 18 -32 52 0 52 S24 18 48 18" fill="none" stroke="#d3fff4" strokeWidth="2" strokeLinecap="round"/>
+            </svg>
+            <span className={styles.orb}><span key={selected}><Icon index={selected}/></span></span>
+          </m.div>
           {links.map((l,i)=>(
             <a key={l.href} href={l.href} aria-current={i===current?'page':undefined}
               className={styles.link} data-selected={selected===i}
               onPointerEnter={e=>{if(e.pointerType==='mouse' && settling.current===null)setHover(i)}}
               onFocus={e=>{if(e.currentTarget.matches(':focus-visible')) setHover(i)}} onClick={e=>navigate(e,i)}>
-              <m.span initial={false} animate={{scale:reduced?1:hover===i?1.38:Math.abs((hover??-10)-i)===1?1.12:1,y:reduced?0:hover===i?-4:0}}
-                transition={{type:'spring',stiffness:420,damping:19}}><Icon index={i}/></m.span>
+              <span className={styles.glyph}><Icon index={i}/></span>
               {l.label}
             </a>
           ))}
@@ -155,9 +167,9 @@ export default function Navbar() {
                 href={l.href}
                 className={styles.mobileLink}
                 aria-current={current===i?'page':undefined}
-                initial={{ opacity: 0, x: -20 }}
+                initial={{ opacity: 0, x: i%2 ? 14 : -14 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: reduced ? 0 : i * 0.05, duration: reduced ? 0 : .25 }}
+                transition={{ delay: reduced ? 0 : Math.floor(i/2) * 0.055, duration: reduced ? 0 : .25 }}
                 onClick={e=>navigate(e,i)}
               >
                 <Icon index={i}/>
