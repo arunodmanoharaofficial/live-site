@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, type MouseEvent } from 'react'
 import Image from 'next/image'
-import { m, useReducedMotion } from 'framer-motion'
+import { m, useReducedMotion, useSpring, useMotionValueEvent } from 'framer-motion'
 import styles from './Navbar.module.css'
 
 const links = [
@@ -63,26 +63,55 @@ export default function Navbar() {
   }
 
   const selected = hover ?? current
+  const drum = useRef<HTMLSpanElement>(null)
+  const waves = useRef<HTMLDivElement>(null)
+  const position = useSpring(0,{stiffness:180,damping:25,mass:.85})
+
+  const travel = useSpring(0,{stiffness:160,damping:24})
+  useMotionValueEvent(position,'change',value=>{
+    if(!drum.current) return
+    drum.current.style.transform = `rotateX(${value*360/links.length}deg)`
+  })
+  useMotionValueEvent(travel,'change',value=>{
+    if(!waves.current) return
+    // The two ribbons are drawn once and reflected across the drum.
+    waves.current.querySelectorAll<SVGPathElement>('path').forEach((path,i)=>{
+      const phase = value * .026 + i * .48
+      let d = ''
+      for(let x=0;x<=240;x+=3){
+        const envelope = Math.sin(x*Math.PI/240)
+        const y = 30 + envelope * (16*Math.sin(x*.045-phase)+8*Math.cos(x*.076+phase*.65))
+        d += (x?'L':'M')+x+' '+y.toFixed(1)
+      }
+      path.setAttribute('d',d)
+    })
+  })
   const next = (current + 1) % links.length
 
   useEffect(()=>{
     let frame=0
     function update(){
       frame=0
-      if(settling.current!==null) return
+      if(!reduced) travel.set(scrollY)
+      const threshold = Math.max(106,innerHeight*.28)
+      const tops = links.map(({href})=>document.querySelector(href)?.getBoundingClientRect().top ?? Infinity)
       let index=0
-      links.forEach(({href},i)=>{
-        const element=document.getElementById(href.slice(1))
-        if(element && element.getBoundingClientRect().top<=Math.max(106,innerHeight*.28)) index=i
-      })
+      tops.forEach((top,i)=>{if(top<=threshold) index=i})
       if(scrollY>0 && scrollY+innerHeight>=document.documentElement.scrollHeight-2) index=links.length-1
-      setCurrent(index)
+      // Roll through the boundary, leaving a readable resting angle at each anchor.
+      const stop = index===links.length-1 ? 1 : tops[index+1]
+      const distance = Math.max(1,stop-tops[index])
+      const progress = index===links.length-1 ? 0 : Math.min(1,Math.max(0,-tops[index]/distance))
+      const pivot = Math.max(.2,Math.min(.8,1-threshold/distance))
+      const offset = progress<pivot ? .5*(progress/pivot)**3 : 1-.5*((1-progress)/(1-pivot))**3
+      if(reduced) position.jump(index)
+      else position.set(index+offset)
+      if(settling.current===null) setCurrent(index)
     }
     syncSection.current=update
     function scroll(){
       if(settling.current!==null) {
         settleAfter(180)
-        return
       }
       if(!frame) frame=requestAnimationFrame(update)
     }
@@ -111,7 +140,7 @@ export default function Navbar() {
       window.removeEventListener('scroll',scroll)
       window.removeEventListener('resize',resize)
     }
-  },[])
+  },[position,reduced,travel])
 
   return (
     <header className={styles.header}>
@@ -119,9 +148,20 @@ export default function Navbar() {
         <a className={styles.brand} href="#home" onClick={e=>navigate(e,0)}>
           <Image src="/profile.jpg" alt="Home" width={36} height={36}/>Arunod
         </a>
-        <a className={styles.step} href={links[next].href} aria-label={'Go to '+links[next].label} onClick={e=>navigate(e,next)}>
-          <span key={current}>0{current+1} · {links[current].label}</span>
-          <i aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none"><path transform={next===0?'rotate(180 12 12)':undefined} d="M12 2V21M4 13L12 21L20 13"/></svg></i>
+        <div className={styles.waves} ref={waves} aria-hidden="true">
+          <svg viewBox="0 0 240 60" preserveAspectRatio="none">
+            <g id="nav-ribbons" fill="none" stroke="currentColor">
+              {[0,1,2,3,4].map(i=><path key={i} opacity={1-i*.18} d={`M0 30Q60 ${-10+i*14} 120 30T240 30`}/>)}
+            </g>
+          </svg>
+          <svg viewBox="0 0 240 60" preserveAspectRatio="none"><use href="#nav-ribbons"/></svg>
+        </div>
+        <a className={styles.step} href={links[next].href} aria-label={links[current].label+'. Go to '+links[next].label} onClick={e=>navigate(e,next)}>
+          <span className={styles.drum} ref={drum} aria-hidden="true">
+            {links.map((link,i)=><span key={link.href} style={{transform:`rotateX(${-i*360/links.length}deg) translateZ(var(--radius))`}}>
+              <small>0{i+1}</small>{link.label}
+            </span>)}
+          </span>
         </a>
         <button className={styles.toggle} aria-expanded={open} aria-controls="compass" aria-haspopup="dialog"
           onClick={()=>{setHover(null);panel.current?.showModal();setOpen(true)}}>
