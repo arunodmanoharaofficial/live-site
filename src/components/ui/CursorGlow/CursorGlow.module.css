@@ -21,8 +21,8 @@
     rgba(0, 255, 159, 0.025) 35%,
     transparent 70%
   );
-
-  will-change: translate;
+  mix-blend-mode: screen;
+  will-change: transform;
   pointer-events: none;
 }
 
@@ -39,9 +39,10 @@
     0 0 0 2px rgba(0, 255, 159, 0.18),
     0 0 8px  #00ff9f,
     0 0 18px rgba(0, 255, 159, 0.55);
-  will-change: translate;
+  will-change: transform;
   transition:
-    scale .2s ease,
+    width      0.18s ease,
+    height     0.18s ease,
     opacity    0.18s ease,
     background 0.18s ease,
     box-shadow 0.18s ease;
@@ -49,7 +50,8 @@
 }
 
 .dotHover {
-  scale: .5;
+  width: 4px;
+  height: 4px;
   background: #00d4ff;
   opacity: 0.35;
   box-shadow:
@@ -66,9 +68,10 @@
   height: 38px;
   border-radius: 50%;
   border: 1.5px solid rgba(0, 255, 159, 0.55);
-  will-change: translate;
+  will-change: transform;
   transition:
-    scale .2s ease,
+    width        0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+    height       0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
     border-color 0.25s ease,
     box-shadow   0.25s ease;
   z-index: 2;
@@ -172,7 +175,8 @@
 
 /* ═══ Hover state ═════════════════════════════════════════════════ */
 .ringHover {
-  scale: 1.47;
+  width:  56px;
+  height: 56px;
   border-color: rgba(0, 212, 255, 0.70);
   box-shadow:
     0 0 18px rgba(0, 212, 255, 0.22),
@@ -190,7 +194,8 @@
 
 /* ═══ Click/burst state ═══════════════════════════════════════════ */
 .ringClick {
-  scale: .53;
+  width:  20px !important;
+  height: 20px !important;
   border-color: rgba(0, 255, 159, 0.95) !important;
   box-shadow:
     0 0 0  5px rgba(0, 255, 159, 0.10),
@@ -199,7 +204,6 @@
 
 /* ═══ Trail particles ════════════════════════════════════════════ */
 .particle {
-  opacity: 0;
   position: absolute;
   top: 0;
   left: 0;

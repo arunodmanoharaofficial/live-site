@@ -19,31 +19,33 @@ export default function CursorGlow() {
     const glow = glowRef.current
     if (!container || !dot || !ring) return
 
-    let cx = 0, cy = 0, rx = 0, ry = 0
-    let raf = 0, previous = 0, lastParticleTs = 0
-    let visible = false, moved = false
-    let clickTimer = 0
-    const pool = Array.from({length: 32}, () => {
-      const particle = document.createElement('div')
-      particle.className = styles.particle
-      container.appendChild(particle)
-      return particle
-    })
-    let particleIndex = 0
+    // Hide the system cursor globally
+    document.documentElement.classList.add('no-cursor')
+
+    // Current & lerped positions
+    let cx = -999, cy = -999   // cursor (instant)
+    let rx = -999, ry = -999   // ring   (lerped)
+    let raf: number | null = null
+    let lastParticleTs = 0
+    let isMoving = false
+    let moveTimer: ReturnType<typeof setTimeout> | null = null
+
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
     /* ── Particle factory ──────────────────────────────── */
     const spawnParticles = (x: number, y: number, count = 1) => {
       for (let i = 0; i < count; i++) {
-        const p = pool[particleIndex++ % pool.length]
-        p.getAnimations().forEach(animation => animation.cancel())
+        const p = document.createElement('div')
+        p.className = styles.particle
+        container.appendChild(p)
 
         const angle  = Math.random() * Math.PI * 2
         const dist   = Math.random() * 36 + 8
         const dur    = Math.random() * 450 + 350
         const size   = Math.random() * 3.5 + 1
         const rand   = Math.random()
-        const color  = rand > 0.93 ? '#ffffff'
-                     : rand > 0.78 ? '#00d4ff'
+        const color  = rand > 0.78 ? '#00d4ff'
+                     : rand > 0.93 ? '#ffffff'
                      : '#00ff9f'
         const tx = Math.cos(angle) * dist
         const ty = Math.sin(angle) * dist
@@ -53,6 +55,8 @@ export default function CursorGlow() {
           background:${color};
           box-shadow:0 0 ${size * 2}px ${color};
         `
+        // Start at cursor
+        p.style.transform = `translate(calc(${x}px - 50%), calc(${y}px - 50%))`
 
         p.animate([
           {
@@ -63,63 +67,39 @@ export default function CursorGlow() {
             opacity: 0,
             transform: `translate(calc(${x + tx}px - 50%), calc(${y + ty}px - 50%)) scale(0.15)`
           }
-        ], { duration: dur, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' })
-
+        ], { duration: dur, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)', fill: 'forwards' })
+          .onfinish = () => p.remove()
       }
     }
 
-    const place = (el: HTMLElement, x: number, y: number) => {
-      el.style.translate = `calc(${x}px - 50%) calc(${y}px - 50%)`
-    }
-
+    /* ── Main animation loop ───────────────────────────── */
     const frame = (ts: number) => {
-      raf = 0
-      // Time-based damping, capped so the ring cannot drift far from the dot.
-      const distance = Math.hypot(rx-cx, ry-cy)
-      const lag = Math.min(15, distance * Math.exp(-Math.max(0, ts-previous)/30))
-      previous = ts
-      const fraction = lag < .2 ? 0 : lag / distance
-      rx = cx + (rx-cx)*fraction
-      ry = cy + (ry-cy)*fraction
-      place(ring,rx,ry)
-      if (moved && ts-lastParticleTs >= 48) {
-        spawnParticles(cx,cy)
+      // Dot: instant follow
+      dot.style.transform  = `translate(calc(${cx}px - 50%), calc(${cy}px - 50%))`
+
+      // Ring: smooth lerp lag
+      rx = lerp(rx, cx, 0.095)
+      ry = lerp(ry, cy, 0.095)
+      ring.style.transform = `translate(calc(${rx}px - 50%), calc(${ry}px - 50%))`
+
+      // Glow: instant
+      if (glow) glow.style.transform = `translate(calc(${cx}px - 50%), calc(${cy}px - 50%))`
+
+      // Trail particles while moving
+      if (isMoving && ts - lastParticleTs > 48) {
+        spawnParticles(cx, cy, 1)
         lastParticleTs = ts
       }
-      moved = false
-      if (fraction) raf = requestAnimationFrame(frame)
+
+      raf = requestAnimationFrame(frame)
     }
 
+    /* ── Event handlers ────────────────────────────────── */
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return
-      cx = e.clientX
-      cy = e.clientY
-      if (!visible) {
-        visible = true
-        rx = cx
-        ry = cy
-        place(ring,rx,ry)
-        container.hidden = false
-        document.documentElement.classList.add('no-cursor')
-      }
-      place(dot,cx,cy)
-      if (glow) place(glow,cx,cy)
-      moved = true
-      if (!raf) {
-        previous = performance.now()
-        raf = requestAnimationFrame(frame)
-      }
-    }
-
-    const hide = () => {
-      visible = false
-      container.hidden = true
-      document.documentElement.classList.remove('no-cursor')
-      cancelAnimationFrame(raf)
-      raf = 0
-    }
-    const leave = (e: PointerEvent) => {
-      if (!e.relatedTarget || e.relatedTarget instanceof HTMLIFrameElement) hide()
+      cx = e.clientX; cy = e.clientY
+      isMoving = true
+      if (moveTimer) clearTimeout(moveTimer)
+      moveTimer = setTimeout(() => { isMoving = false }, 90)
     }
 
     const setHover = (on: boolean) => {
@@ -131,8 +111,7 @@ export default function CursorGlow() {
       // Click burst: shrink ring + spray 10 particles
       ring.classList.add(styles.ringClick)
       spawnParticles(e.clientX, e.clientY, 10)
-      window.clearTimeout(clickTimer)
-      clickTimer = window.setTimeout(() => ring.classList.remove(styles.ringClick), 320)
+      setTimeout(() => ring.classList.remove(styles.ringClick), 320)
     }
 
     // Delegate hover so lazy-loaded controls work without observing DOM changes.
@@ -144,15 +123,12 @@ export default function CursorGlow() {
     window.addEventListener('pointerover', onOver)
     window.addEventListener('pointermove', onMove as EventListener, { passive: true })
     window.addEventListener('click', onClick as EventListener)
-    window.addEventListener('pointerout',leave)
-    window.addEventListener('blur',hide)
+    raf = requestAnimationFrame(frame)
 
     return () => {
-      hide()
-      window.clearTimeout(clickTimer)
-      pool.forEach(p=>p.remove())
-      window.removeEventListener('pointerout',leave)
-      window.removeEventListener('blur',hide)
+      if (raf) cancelAnimationFrame(raf)
+      if (moveTimer) clearTimeout(moveTimer)
+      document.documentElement.classList.remove('no-cursor')
       window.removeEventListener('pointermove', onMove as EventListener)
       window.removeEventListener('click', onClick as EventListener)
       window.removeEventListener('pointerover', onOver)
@@ -160,7 +136,7 @@ export default function CursorGlow() {
   }, [])
 
   return (
-    <div ref={containerRef} hidden className={styles.container} aria-hidden="true">
+    <div ref={containerRef} className={styles.container} aria-hidden="true">
       {/* Ambient glow */}
       <div ref={glowRef} className={styles.glow} />
 
