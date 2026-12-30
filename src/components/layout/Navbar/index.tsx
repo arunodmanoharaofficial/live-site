@@ -48,6 +48,11 @@ export default function Navbar() {
 
   function navigate(event:MouseEvent<HTMLAnchorElement>,index:number) {
     if(event.button!==0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    // The next link changes href during this click. Resolve its original target first.
+    if(event.currentTarget.classList.contains(styles.next)){
+      event.preventDefault()
+      window.location.hash = links[index].href
+    }
     setOpen(false)
     setHover(null)
     setCurrent(index)
@@ -117,9 +122,9 @@ export default function Navbar() {
   return (
     <header className={styles.header} onKeyDown={e=>{if(open && e.key==='Escape'){setOpen(false);burger.current?.focus()}}}>
       <div className={styles.nav}>
-        <a href="#home" className={styles.brand} onClick={e=>navigate(e,0)}>
-          <span className={styles.avatar}><Image src="/profile.jpg" alt="" width={38} height={38} /></span>
-          <span>Arunod<small>@root</small></span>
+        <a href="#home" className={styles.brand} aria-label="Arunod Manohara – Home" onClick={e=>navigate(e,0)}>
+          <span className={styles.avatar}><Image src="/profile.jpg" alt="" width={44} height={44} /></span>
+          <span>Arunod<small>Manohara</small></span>
         </a>
         <nav className={styles.menu} id="primary-menu" aria-label="Primary navigation"
           onPointerLeave={()=>setHover(null)} onBlur={()=>setHover(null)}>
@@ -149,12 +154,18 @@ export default function Navbar() {
           ))}
         </nav>
         <a className={styles.next} href={links[next].href} onClick={e=>navigate(e,next)} aria-label={'Go to '+links[next].label}>
-          <span key={current}>0{current+1}<small> / 07</small></span>
-          <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" fill="none" stroke="currentColor">
-            <circle cx="20" cy="20" r="17" opacity=".18"/>
-            <circle className={styles.progress} cx="20" cy="20" r="17" strokeWidth="2" transform="rotate(-90 20 20)" pathLength="7" strokeDasharray="7" strokeDashoffset={6-current}/>
-            <path d={next===0?'M20 27V13m-6 6 6-6 6 6':'M20 13v14m-6-6 6 6 6-6'} strokeWidth="2" strokeLinecap="round"/>
-          </svg>
+          <span className={styles.destination}>
+            <small>{next===0?'Back to':'Next'}</small>
+            <strong key={current}>{links[next].label}</strong>
+          </span>
+          <span className={styles.arrow} data-up={next===0} aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3v17m-7-7 7 7 7-7"/>
+            </svg>
+          </span>
+          <span className={styles.progress} aria-hidden="true">
+            {links.map((link,i)=><i key={link.href} data-filled={i<=current}/>)}
+          </span>
         </a>
         <button ref={burger} type="button" className={styles.burger} aria-controls="mobile-menu" aria-expanded={open} aria-label="Toggle navigation" onClick={()=>setOpen(!open)}>
           <span key={current}>{links[current].label}</span><i aria-hidden="true"/>
