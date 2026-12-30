@@ -62,10 +62,16 @@ export default function Navbar() {
     function update(){
       frame=0
       if(settling.current!==null) return
+      // Suspense can leave hidden sections at a zero rectangle during hydration.
+      if(scrollY<=1){
+        setCurrent(0)
+        return
+      }
       let index=0
       links.forEach(({href},i)=>{
         const element=document.getElementById(href.slice(1))
-        if(element && element.getBoundingClientRect().top<=Math.max(106,innerHeight*.28)) index=i
+        const rect=element?.getBoundingClientRect()
+        if(rect && rect.height>0 && rect.top<=Math.max(106,innerHeight*.28)) index=i
       })
       if(scrollY>0 && scrollY+innerHeight>=document.documentElement.scrollHeight-2) index=links.length-1
       setCurrent(index)
@@ -89,10 +95,14 @@ export default function Navbar() {
     window.addEventListener('touchmove',interrupt,{passive:true})
     window.addEventListener('keydown',interrupt)
     function resize(){ if(innerWidth>960) setOpen(false); scroll() }
+    const main=document.getElementById('main')
+    const observer=new ResizeObserver(()=>{if(settling.current===null) scroll()})
+    if(main) observer.observe(main)
     update()
     window.addEventListener('scroll',scroll,{passive:true})
     window.addEventListener('resize',resize)
     return ()=>{
+      observer.disconnect()
       cancelAnimationFrame(frame)
       if(settling.current!==null) window.clearTimeout(settling.current)
       settling.current=null
