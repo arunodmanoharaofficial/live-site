@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, type MouseEvent } from 'react'
 import Image from 'next/image'
-import { m, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { m, useReducedMotion } from 'framer-motion'
 import styles from './Navbar.module.css'
 
 const links = [
@@ -33,7 +33,8 @@ export default function Navbar() {
   const [open,setOpen] = useState(false)
   const [current,setCurrent] = useState(0)
   const [hover,setHover] = useState<number|null>(null)
-  const burger = useRef<HTMLButtonElement>(null)
+  const panel = useRef<HTMLDialogElement>(null)
+  const destination = useRef<string | null>(null)
   const settling = useRef<number | null>(null)
   const syncSection = useRef<() => void>(()=>{})
 
@@ -42,15 +43,22 @@ export default function Navbar() {
     if (settling.current !== null) window.clearTimeout(settling.current)
     settling.current = window.setTimeout(()=>{
       settling.current = null
+      // Sections above the target can resize as they first enter view.
+      const target = destination.current && document.querySelector(destination.current)
+      destination.current = null
+      if(target && target.getBoundingClientRect().top > Math.max(106,innerHeight*.28)){
+        target.scrollIntoView({behavior:'instant',block:'start'})
+      }
       syncSection.current()
     },ms)
   }
 
   function navigate(event:MouseEvent<HTMLAnchorElement>,index:number) {
     if(event.button!==0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-    setOpen(false)
+    panel.current?.close()
     setHover(null)
     setCurrent(index)
+    destination.current = links[index].href
     settleAfter(450)
   }
 
@@ -67,7 +75,7 @@ export default function Navbar() {
         const element=document.getElementById(href.slice(1))
         if(element && element.getBoundingClientRect().top<=Math.max(106,innerHeight*.28)) index=i
       })
-      if(scrollY+innerHeight>=document.documentElement.scrollHeight-2) index=links.length-1
+      if(scrollY>0 && scrollY+innerHeight>=document.documentElement.scrollHeight-2) index=links.length-1
       setCurrent(index)
     }
     syncSection.current=update
@@ -79,6 +87,7 @@ export default function Navbar() {
       if(!frame) frame=requestAnimationFrame(update)
     }
     function interrupt(){
+      destination.current=null
       if(settling.current!==null) {
         window.clearTimeout(settling.current)
         settling.current=null
@@ -88,7 +97,7 @@ export default function Navbar() {
     window.addEventListener('wheel',interrupt,{passive:true})
     window.addEventListener('touchmove',interrupt,{passive:true})
     window.addEventListener('keydown',interrupt)
-    function resize(){ if(innerWidth>960) setOpen(false); scroll() }
+    function resize(){ scroll() }
     update()
     window.addEventListener('scroll',scroll,{passive:true})
     window.addEventListener('resize',resize)
@@ -105,68 +114,55 @@ export default function Navbar() {
   },[])
 
   return (
-    <header className={styles.header} onKeyDown={e=>{if(open && e.key==='Escape'){setOpen(false);burger.current?.focus()}}}>
-      <div className={styles.nav}>
-        <a href="#home" className={styles.brand} onClick={e=>navigate(e,0)}>
-          <span className={styles.avatar}><Image src="/profile.jpg" alt="" width={38} height={38} /></span>
-          <span>Arunod<small>@root</small></span>
+    <header className={styles.header}>
+      <div className={styles.bar}>
+        <a className={styles.brand} href="#home" onClick={e=>navigate(e,0)}>
+          <Image src="/profile.jpg" alt="Home" width={36} height={36}/>Arunod
         </a>
-        <nav className={styles.menu} id="primary-menu" aria-label="Primary navigation"
-          onPointerLeave={()=>setHover(null)} onBlur={()=>setHover(null)}>
-          <m.span className={styles.light} aria-hidden="true" initial={false}
-            animate={{x:selected*100+'%'}} transition={reduced?{duration:0}:{type:'tween',duration:.46,ease:[.22,1,.36,1]}} />
-          {links.map((l,i)=>(
-            <a key={l.href} href={l.href} aria-current={i===current?'page':undefined}
-              className={styles.link} data-selected={selected===i}
-              onPointerEnter={e=>{if(e.pointerType==='mouse' && settling.current===null)setHover(i)}}
-              onFocus={e=>{if(e.currentTarget.matches(':focus-visible')) setHover(i)}} onClick={e=>navigate(e,i)}>
-              <m.span initial={false} animate={{scale:reduced?1:hover===i?1.38:Math.abs((hover??-10)-i)===1?1.12:1,y:reduced?0:hover===i?-4:0}}
-                transition={{type:'spring',stiffness:420,damping:19}}><Icon index={i}/></m.span>
-              {l.label}
-            </a>
-          ))}
-        </nav>
-        <a className={styles.next} href={links[next].href} onClick={e=>navigate(e,next)} aria-label={'Go to '+links[next].label}>
-          <span key={current}>0{current+1}<small> / 07</small></span>
-          <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" fill="none" stroke="currentColor">
-            <circle cx="20" cy="20" r="17" opacity=".18"/>
-            <circle className={styles.progress} cx="20" cy="20" r="17" strokeWidth="2" transform="rotate(-90 20 20)" pathLength="7" strokeDasharray="7" strokeDashoffset={6-current}/>
-            <path d={next===0?'M20 27V13m-6 6 6-6 6 6':'M20 13v14m-6-6 6 6 6-6'} strokeWidth="2" strokeLinecap="round"/>
-          </svg>
+        <a className={styles.step} href={links[next].href} aria-label={'Go to '+links[next].label} onClick={e=>navigate(e,next)}>
+          <span key={current}>0{current+1} · {links[current].label}</span>
+          <i aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none"><path transform={next===0?'rotate(180 12 12)':undefined} d="M12 2V21M4 13L12 21L20 13"/></svg></i>
         </a>
-        <button ref={burger} type="button" className={styles.burger} aria-controls="mobile-menu" aria-expanded={open} aria-label="Toggle navigation" onClick={()=>setOpen(!open)}>
-          <span key={current}>{links[current].label}</span><i aria-hidden="true"/>
+        <button className={styles.toggle} aria-expanded={open} aria-controls="compass" aria-haspopup="dialog"
+          onClick={()=>{setHover(null);panel.current?.showModal();setOpen(true)}}>
+          Menu <i aria-hidden="true"/>
         </button>
       </div>
-      {/* Mobile menu */}
-      <AnimatePresence>
-        {open && (
-          <m.nav
-            id="mobile-menu"
-            className={styles.mobile}
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: reduced ? 0 : 0.25 }}
-          >
-            {links.map((l, i) => (
-              <m.a
-                key={l.href}
-                href={l.href}
-                className={styles.mobileLink}
-                aria-current={current===i?'page':undefined}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: reduced ? 0 : i * 0.05, duration: reduced ? 0 : .25 }}
-                onClick={e=>navigate(e,i)}
-              >
-                <Icon index={i}/>
-                {l.label}
-              </m.a>
-            ))}
-          </m.nav>
-        )}
-      </AnimatePresence>
+      <dialog ref={panel} id="compass" aria-label="Site navigation" className={styles.panel} onClose={()=>setOpen(false)}>
+        <div className={styles.frame}>
+          <div className={styles.top}>
+            <span>AM &nbsp; / &nbsp; INDEX</span>
+            <button className={styles.toggle} onClick={()=>panel.current?.close()}>Close <b aria-hidden="true">×</b></button>
+          </div>
+          <div className={styles.body}>
+            <nav aria-label="Primary navigation" onPointerLeave={()=>setHover(null)} onBlur={()=>setHover(null)}>
+              {links.map((l,i)=>(
+                <a key={l.href} href={l.href} className={styles.link} aria-current={current===i?'location':undefined}
+                  data-selected={selected===i} style={{animationDelay:i*42+'ms'}}
+                  onPointerEnter={()=>setHover(i)} onFocus={()=>setHover(i)} onClick={e=>navigate(e,i)}>
+                  <small>0{i+1}</small>{l.label}<span aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none"><path d="M4 20L20 4M5 4H20V19"/></svg></span>
+                </a>
+              ))}
+            </nav>
+            <div className={styles.dial} aria-hidden="true">
+              <svg viewBox="-200 -200 400 400" fill="none" stroke="currentColor">
+                <circle r="172" opacity=".27"/><circle r="120" strokeDasharray="2 5" opacity=".5"/>
+                <circle r="94" opacity=".25"/>
+                {Array.from({length:140},(_,i)=><path key={i} transform={'rotate('+i*360/140+')'}
+                  d={i%20===0?'M0 -184V-152':i%5===0?'M0 -169V-155':'M0 -166V-161'} opacity={i%20===0?1:.45}/>)}
+                <m.g animate={{rotate:selected*360/7}} initial={false} transition={reduced?{duration:0}:{type:'spring',stiffness:90,damping:16}}>
+                  <circle r="184" stroke="none"/>
+                  <path d="M-7 -99L0 -150L7 -99L0 -106Z" fill="#76ffcd"/>
+                  <path d="M0 99V153" strokeDasharray="3 4"/>
+                  <circle cy="-172" r="6" fill="#b3ffdf" className={styles.beacon}/>
+                  <path d="M-61 -161A172 172 0 0 1 61 -161" strokeWidth="2"/>
+                </m.g>
+              </svg>
+              <div key={selected}><Icon index={selected}/>0{selected+1}</div>
+            </div>
+          </div>
+        </div>
+      </dialog>
     </header>
   )
 }
